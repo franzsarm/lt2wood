@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LT2 Wood</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* Ultra-minimal custom styles for speed and crispness */
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+    body {
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+  </style>
+</head>
+<body class="bg-neutral-950 text-neutral-100 min-h-screen antialiased selection:bg-neutral-700 selection:text-white">
+
+  <div class="max-w-3xl mx-auto px-3 py-4 sm:px-4 sm:py-6 pb-48">
+    <!-- Compact Top Bar -->
+    <div class="flex items-center justify-between border-b border-neutral-800 pb-3 mb-3 gap-2">
+      <div>
+        <h1 class="text-base font-semibold tracking-tight text-neutral-100">LT2 Wood</h1>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <!-- Uncut / 1x1cut Switch -->
+        <div class="inline-flex bg-neutral-900 border border-neutral-800 rounded p-0.5" role="group" aria-label="Wood cut mode">
+          <button
+            id="mode-cut-btn"
+            type="button"
+            class="px-2.5 py-1 text-xs font-semibold rounded bg-neutral-100 text-neutral-950 transition-colors cursor-pointer"
+          >
+            1x1cut
+          </button>
+          <button
+            id="mode-uncut-btn"
+            type="button"
+            class="px-2.5 py-1 text-xs font-medium rounded text-neutral-400 hover:text-neutral-200 transition-colors cursor-pointer"
+          >
+            Uncut
+          </button>
+        </div>
+
+        <button
+          id="clear-top-btn"
+          type="button"
+          class="px-2.5 py-1.5 text-xs font-medium text-neutral-400 bg-neutral-900 border border-neutral-800 rounded hover:text-neutral-200 hover:border-neutral-700 active:bg-neutral-800 transition-colors cursor-pointer"
+        >
+          Clear Qty
+        </button>
+      </div>
+    </div>
+
+    <!-- Column Headers -->
+    <div class="grid grid-cols-12 gap-2 px-2 pb-1.5 text-[11px] font-medium uppercase tracking-wider text-neutral-500 border-b border-neutral-800/80">
+      <div class="col-span-4 sm:col-span-5">Wood</div>
+      <div class="col-span-3 sm:col-span-2 text-right">Price</div>
+      <div class="col-span-3 sm:col-span-3 text-center">Qty</div>
+      <div class="col-span-2 text-right">Subtotal</div>
+    </div>
+
+    <!-- Wood Rows Container -->
+    <div id="wood-list" class="divide-y divide-neutral-900"></div>
+  </div>
+
+  <!-- Sticky Receipt / Discord Copy Bar (Hidden until at least 1 qty > 0) -->
+  <div
+    id="receipt-bar"
+    class="hidden fixed bottom-0 inset-x-0 bg-neutral-950/95 backdrop-blur border-t border-neutral-800 shadow-2xl z-50"
+  >
+    <div class="max-w-3xl mx-auto px-3 py-3 sm:px-4">
+      <div class="flex flex-col sm:flex-row sm:items-end gap-2.5">
+        <!-- Raw Receipt Preview (No header) -->
+        <pre
+          id="receipt-preview"
+          class="mono flex-1 text-xs leading-relaxed text-neutral-200 bg-neutral-900 border border-neutral-800 rounded p-2.5 max-h-40 overflow-y-auto whitespace-pre-wrap select-all"
+        ></pre>
+
+        <!-- Fast Actions -->
+        <div class="flex sm:flex-col gap-2 shrink-0 sm:w-32">
+          <button
+            id="copy-btn"
+            type="button"
+            class="flex-1 sm:flex-none px-4 py-2.5 text-sm font-semibold text-neutral-950 bg-neutral-100 rounded hover:bg-white active:bg-neutral-300 transition-colors cursor-pointer"
+          >
+            Copy
+          </button>
+          <button
+            id="clear-bottom-btn"
+            type="button"
+            class="flex-1 sm:flex-none px-3 py-2 text-xs font-medium text-neutral-300 bg-neutral-900 border border-neutral-700 rounded hover:bg-neutral-800 hover:text-white active:bg-neutral-700 transition-colors cursor-pointer"
+          >
+            Clear
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      // =====================================================================
+      // EDIT WOOD PRICES HERE (use full numbers, e.g. 1500 = 1.5K, 1000000 = 1M)
+      // uncutPrice = price for Uncut | cutPrice = price for 1x1cut
+      // =====================================================================
+      const WOODS = [
+        // Standard (16)
+        { id: 'oak',         name: 'Oak',         category: 'standard', uncutPrice: 250000, cutPrice: 100000, color: '#CC8E69' },
+        { id: 'birch',       name: 'Birch',       category: 'standard', uncutPrice: 40,     cutPrice: 40,     color: '#CDCDCD' },
+        { id: 'cherry',      name: 'Cherry',      category: 'standard', uncutPrice: 40,     cutPrice: 40,     color: '#A34B4B' },
+        { id: 'elm',         name: 'Elm',         category: 'standard', uncutPrice: 50,     cutPrice: 50,     color: '#EAB892' },
+        { id: 'walnut',      name: 'Walnut',      category: 'standard', uncutPrice: 70,     cutPrice: 70,     color: '#694028' },
+        { id: 'koa',         name: 'Koa',         category: 'standard', uncutPrice: 100,    cutPrice: 100,    color: '#8F4C2A' },
+        { id: 'fir',         name: 'Fir',         category: 'standard', uncutPrice: 75,     cutPrice: 75,     color: '#D7C59A' },
+        { id: 'pine',        name: 'Pine',        category: 'standard', uncutPrice: 75,     cutPrice: 75,     color: '#D7C59A' },
+        { id: 'palm',        name: 'Palm',        category: 'standard', uncutPrice: 150,    cutPrice: 150,    color: '#E2DCBC' },
+        { id: 'volcano',     name: 'Volcano',     category: 'standard', uncutPrice: 150,    cutPrice: 150,    color: '#FF0000' },
+        { id: 'snowglow',    name: 'Snowglow',    category: 'standard', uncutPrice: 120,    cutPrice: 120,    color: '#FFFF00' },
+        { id: 'gold',        name: 'Gold',        category: 'standard', uncutPrice: 100,    cutPrice: 100,    color: '#E29B40' },
+        { id: 'zombie',      name: 'Zombie',      category: 'standard', uncutPrice: 120,    cutPrice: 120,    color: '#348E40' },
+        { id: 'cavecrawler', name: 'Cavecrawler', category: 'standard', uncutPrice: 200,    cutPrice: 200,    color: '#102ADC' },
+        { id: 'frost',       name: 'Frost',       category: 'standard', uncutPrice: 300,    cutPrice: 300,    color: '#9FF3E9' },
+        { id: 'phantom',     name: 'Phantom',     category: 'standard', uncutPrice: 500,    cutPrice: 500,    color: '#6A0DAD' },
+        // Seasonal (4)
+        { id: 'blue_spruce', name: 'Blue Spruce', category: 'seasonal', uncutPrice: 500,    cutPrice: 500,    color: '#9FADC0' },
+        { id: 'maple',       name: 'Maple',       category: 'seasonal', uncutPrice: 400,    cutPrice: 400,    color: '#958988' },
+        { id: 'spooky',      name: 'Spooky',      category: 'seasonal', uncutPrice: 1000,   cutPrice: 1000,   color: '#AA5500' },
+        { id: 'sinister',    name: 'Sinister',    category: 'seasonal', uncutPrice: 2000,   cutPrice: 2000,   color: '#FFA500' }
+      ];
+
+      // Active mode: 'uncut' | 'cut'
+      let currentMode = 'cut';
+
+      // Lookup map & separate quantities per mode so you can mix Uncut + 1x1cut in one receipt
+      const woodById = {};
+      const quantities = {
+        uncut: {},
+        cut: {}
+      };
+      WOODS.forEach(w => {
+        woodById[w.id] = w;
+        quantities.uncut[w.id] = 0;
+        quantities.cut[w.id] = 0;
+      });
+
+      // DOM elements
+      const woodListEl = document.getElementById('wood-list');
+      const receiptBarEl = document.getElementById('receipt-bar');
+      const receiptPreviewEl = document.getElementById('receipt-preview');
+      const copyBtn = document.getElementById('copy-btn');
+      const clearTopBtn = document.getElementById('clear-top-btn');
+      const clearBottomBtn = document.getElementById('clear-bottom-btn');
+      const modeUncutBtn = document.getElementById('mode-uncut-btn');
+      const modeCutBtn = document.getElementById('mode-cut-btn');
+
+      function getPrice(wood, mode = currentMode) {
+        return mode === 'cut' ? wood.cutPrice : wood.uncutPrice;
+      }
+
+      // Format numbers into clean K / M shorthand (e.g. 1500 -> 1.5K, 1000000 -> 1M, 1250000 -> 1.25M)
+      function formatKM(num) {
+        const n = Number(num) || 0;
+        if (n >= 1000000) {
+          return (n / 1000000).toFixed(2).replace(/\.?0+$/, '') + 'M';
+        }
+        if (n >= 1000) {
+          return (n / 1000).toFixed(2).replace(/\.?0+$/, '') + 'K';
+        }
+        return n.toFixed(2).replace(/\.?0+$/, '');
+      }
+
+      function updateRow(id) {
+        const wood = woodById[id];
+        const price = getPrice(wood, currentMode);
+        const qty = quantities[currentMode][id] || 0;
+        const sub = qty * price;
+
+        const priceEl = document.getElementById(`price-${id}`);
+        if (priceEl) priceEl.textContent = formatKM(price);
+
+        const qtyInput = document.getElementById(`qty-${id}`);
+        if (qtyInput && document.activeElement !== qtyInput) {
+          qtyInput.value = qty > 0 ? qty : '';
+        }
+
+        const subEl = document.getElementById(`sub-${id}`);
+        if (subEl) {
+          subEl.textContent = sub > 0 ? formatKM(sub) : '—';
+          subEl.className = sub > 0
+            ? 'col-span-2 text-right mono text-xs sm:text-sm font-medium text-neutral-100 tabular-nums'
+            : 'col-span-2 text-right mono text-xs sm:text-sm text-neutral-600 tabular-nums';
+        }
+      }
+
+      function updateReceipt() {
+        const lines = [];
+        let total = 0;
+
+        // Uncut items
+        const uncutLines = [];
+        WOODS.forEach(w => {
+          const qty = quantities.uncut[w.id] || 0;
+          if (qty > 0) {
+            const price = getPrice(w, 'uncut');
+            const sub = qty * price;
+            total += sub;
+            uncutLines.push(`> ${qty}x ${w.name} (@ ${formatKM(price)}) = ${formatKM(sub)}`);
+          }
+        });
+        if (uncutLines.length > 0) {
+          lines.push(...uncutLines);
+          lines.push('__Uncut__');
+        }
+
+        // 1x1cut items
+        const cutLines = [];
+        WOODS.forEach(w => {
+          const qty = quantities.cut[w.id] || 0;
+          if (qty > 0) {
+            const price = getPrice(w, 'cut');
+            const sub = qty * price;
+            total += sub;
+            cutLines.push(`> ${qty}x ${w.name} (@ ${formatKM(price)}) = ${formatKM(sub)}`);
+          }
+        });
+        if (cutLines.length > 0) {
+          lines.push(...cutLines);
+          lines.push('__1x1cut__');
+        }
+
+        if (lines.length === 0) {
+          receiptBarEl.classList.add('hidden');
+          receiptPreviewEl.textContent = '';
+          return;
+        }
+
+        lines.push(`**Total: ${formatKM(total)}**`);
+        receiptPreviewEl.textContent = lines.join('\n');
+        receiptBarEl.classList.remove('hidden');
+      }
+
+      function setMode(mode) {
+        if (currentMode === mode) return;
+        currentMode = mode;
+
+        if (mode === 'uncut') {
+          modeUncutBtn.className = 'px-2.5 py-1 text-xs font-semibold rounded bg-neutral-100 text-neutral-950 transition-colors cursor-pointer';
+          modeCutBtn.className = 'px-2.5 py-1 text-xs font-medium rounded text-neutral-400 hover:text-neutral-200 transition-colors cursor-pointer';
+        } else {
+          modeCutBtn.className = 'px-2.5 py-1 text-xs font-semibold rounded bg-neutral-100 text-neutral-950 transition-colors cursor-pointer';
+          modeUncutBtn.className = 'px-2.5 py-1 text-xs font-medium rounded text-neutral-400 hover:text-neutral-200 transition-colors cursor-pointer';
+        }
+
+        WOODS.forEach(w => {
+          const qtyInput = document.getElementById(`qty-${w.id}`);
+          const qty = quantities[currentMode][w.id] || 0;
+          if (qtyInput) qtyInput.value = qty > 0 ? qty : '';
+          updateRow(w.id);
+        });
+      }
+
+      function renderWoods() {
+        const fragment = document.createDocumentFragment();
+        let addedSeasonalDivider = false;
+
+        WOODS.forEach(w => {
+          if (w.category === 'seasonal' && !addedSeasonalDivider) {
+            addedSeasonalDivider = true;
+            const divHeader = document.createElement('div');
+            divHeader.className = 'px-2 pt-3 pb-1 text-[10px] font-semibold uppercase tracking-widest text-amber-500/80 bg-neutral-950';
+            divHeader.textContent = 'Seasonal';
+            fragment.appendChild(divHeader);
+          }
+
+          const row = document.createElement('div');
+          row.className = 'grid grid-cols-12 gap-2 items-center px-2 py-1.5 hover:bg-neutral-900/50 transition-colors';
+
+          // Wood Name + Color Dot
+          const nameCol = document.createElement('div');
+          nameCol.className = 'col-span-4 sm:col-span-5 flex items-center gap-2 min-w-0';
+          nameCol.innerHTML = `
+            <span class="w-2.5 h-2.5 rounded-full shrink-0 border border-white/10" style="background-color: ${w.color}"></span>
+            <span class="text-xs sm:text-sm font-medium text-neutral-200 truncate">${w.name}</span>
+          `;
+
+          // Fixed Price Display (plain text, K/M formatted)
+          const priceCol = document.createElement('div');
+          priceCol.id = `price-${w.id}`;
+          priceCol.className = 'col-span-3 sm:col-span-2 text-right mono text-xs sm:text-sm text-neutral-400 tabular-nums';
+          priceCol.textContent = formatKM(getPrice(w, currentMode));
+
+          // Fast Qty Controls (- / input / +)
+          const qtyCol = document.createElement('div');
+          qtyCol.className = 'col-span-3 sm:col-span-3 flex items-center justify-center gap-1';
+
+          const minusBtn = document.createElement('button');
+          minusBtn.type = 'button';
+          minusBtn.textContent = '−';
+          minusBtn.setAttribute('aria-label', `Decrease ${w.name} quantity`);
+          minusBtn.className = 'w-6 h-7 sm:w-7 flex items-center justify-center text-sm font-medium bg-neutral-900 border border-neutral-800 rounded text-neutral-300 hover:bg-neutral-800 hover:text-white active:bg-neutral-700 cursor-pointer shrink-0';
+
+          const qtyInput = document.createElement('input');
+          qtyInput.type = 'number';
+          qtyInput.min = '0';
+          qtyInput.id = `qty-${w.id}`;
+          qtyInput.value = quantities[currentMode][w.id] || '';
+          qtyInput.placeholder = '0';
+          qtyInput.setAttribute('aria-label', `${w.name} quantity`);
+          qtyInput.className = 'mono w-full min-w-[2.2rem] text-center text-xs sm:text-sm bg-neutral-900 border border-neutral-800 rounded px-1 py-1 text-neutral-100 placeholder-neutral-600 focus:outline-none focus:border-neutral-500 focus:bg-neutral-800';
+
+          const plusBtn = document.createElement('button');
+          plusBtn.type = 'button';
+          plusBtn.textContent = '+';
+          plusBtn.setAttribute('aria-label', `Increase ${w.name} quantity`);
+          plusBtn.className = 'w-6 h-7 sm:w-7 flex items-center justify-center text-sm font-medium bg-neutral-900 border border-neutral-800 rounded text-neutral-300 hover:bg-neutral-800 hover:text-white active:bg-neutral-700 cursor-pointer shrink-0';
+
+          minusBtn.addEventListener('click', () => {
+            const next = Math.max(0, (quantities[currentMode][w.id] || 0) - 1);
+            quantities[currentMode][w.id] = next;
+            qtyInput.value = next > 0 ? next : '';
+            updateRow(w.id);
+            updateReceipt();
+          });
+
+          plusBtn.addEventListener('click', () => {
+            const next = (quantities[currentMode][w.id] || 0) + 1;
+            quantities[currentMode][w.id] = next;
+            qtyInput.value = next;
+            updateRow(w.id);
+            updateReceipt();
+          });
+
+          qtyInput.addEventListener('input', () => {
+            const val = parseInt(qtyInput.value, 10);
+            quantities[currentMode][w.id] = !isNaN(val) && val > 0 ? val : 0;
+            updateRow(w.id);
+            updateReceipt();
+          });
+
+          qtyCol.appendChild(minusBtn);
+          qtyCol.appendChild(qtyInput);
+          qtyCol.appendChild(plusBtn);
+
+          // Subtotal Column
+          const subCol = document.createElement('div');
+          subCol.id = `sub-${w.id}`;
+          subCol.className = 'col-span-2 text-right mono text-xs sm:text-sm text-neutral-600 tabular-nums';
+          subCol.textContent = '—';
+
+          row.appendChild(nameCol);
+          row.appendChild(priceCol);
+          row.appendChild(qtyCol);
+          row.appendChild(subCol);
+          fragment.appendChild(row);
+        });
+
+        woodListEl.innerHTML = '';
+        woodListEl.appendChild(fragment);
+      }
+
+      function clearQuantities() {
+        WOODS.forEach(w => {
+          quantities.uncut[w.id] = 0;
+          quantities.cut[w.id] = 0;
+          const input = document.getElementById(`qty-${w.id}`);
+          if (input) input.value = '';
+          updateRow(w.id);
+        });
+        updateReceipt();
+      }
+
+      let copyTimeout = null;
+      function copyReceipt() {
+        const text = receiptPreviewEl.textContent;
+        if (!text) return;
+
+        // Use execCommand('copy') for universal iframe/local compatibility
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        try {
+          document.execCommand('copy');
+        } catch (err) {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).catch(() => {});
+          }
+        }
+        document.body.removeChild(textarea);
+
+        copyBtn.textContent = 'Copied!';
+        copyBtn.classList.remove('bg-neutral-100', 'text-neutral-950');
+        copyBtn.classList.add('bg-emerald-500', 'text-neutral-950');
+        if (copyTimeout) clearTimeout(copyTimeout);
+        copyTimeout = setTimeout(() => {
+          copyBtn.textContent = 'Copy';
+          copyBtn.classList.remove('bg-emerald-500');
+          copyBtn.classList.add('bg-neutral-100');
+        }, 1200);
+      }
+
+      // Wire events
+      modeUncutBtn.addEventListener('click', () => setMode('uncut'));
+      modeCutBtn.addEventListener('click', () => setMode('cut'));
+      copyBtn.addEventListener('click', copyReceipt);
+      clearTopBtn.addEventListener('click', clearQuantities);
+      clearBottomBtn.addEventListener('click', clearQuantities);
+
+      // Initialize
+      renderWoods();
+      updateReceipt();
+    })();
+  </script>
+</body>
+</html>
