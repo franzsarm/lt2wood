@@ -4,502 +4,475 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>LT2 Wood</title>
-  <script src="https://cdn.tailwindcss.com"></script>
   <style>
-    /* Ultra-minimal custom styles for speed and crispness */
-    html {
-      scroll-padding-bottom: 12rem;
+    :root {
+      --bg: #0a0a0a;
+      --panel: #171717;
+      --border: #262626;
+      --border-soft: #171717;
+      --text: #f5f5f5;
+      --muted: #737373;
+      --sub: #a3a3a3;
+      --accent: #34d399;
     }
-    input[type="number"]::-webkit-inner-spin-button,
-    input[type="number"]::-webkit-outer-spin-button {
-      -webkit-appearance: none;
-      margin: 0;
-    }
-    input[type="number"] {
-      -moz-appearance: textfield;
-    }
+    * { box-sizing: border-box; }
+    html { scroll-padding-bottom: 12rem; }
     body {
-      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
     }
     .mono {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+    .wrap {
+      max-width: 48rem;
+      margin: 0 auto;
+      padding: 1rem 0.75rem 9rem;
+    }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding-bottom: 0.75rem;
+      margin-bottom: 0.75rem;
+      border-bottom: 1px solid var(--border);
+    }
+    h1 { margin: 0; font-size: 1rem; font-weight: 600; }
+    .controls { display: flex; align-items: center; gap: 0.5rem; }
+    .seg {
+      display: inline-flex;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 0.25rem;
+      padding: 2px;
+    }
+    button {
+      font: inherit;
+      cursor: pointer;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      touch-action: manipulation;
+    }
+    .seg button {
+      padding: 0.375rem 0.75rem;
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--sub);
+      border-radius: 0.2rem;
+    }
+    .seg button.active {
+      background: var(--text);
+      color: var(--bg);
+      font-weight: 600;
+    }
+    .btn-ghost {
+      padding: 0.375rem 0.75rem;
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--sub);
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 0.25rem;
+    }
+    .btn-ghost:active { background: #262626; color: var(--text); }
+    .grid-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(0, 0.75fr) auto minmax(0, 0.8fr);
+      gap: 0.5rem;
+      align-items: center;
+      padding: 0 0.5rem;
+    }
+    .col-hdr {
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.6875rem;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+    .r { text-align: right; }
+    .c { text-align: center; }
+    .sec-hdr {
+      padding: 1rem 0.5rem 0.25rem;
+      font-size: 0.625rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+    .sec-hdr.first { padding-top: 0.625rem; }
+    .tag-Unique { color: #e879f9; }
+    .tag-Seasonal { color: #fbbf24; }
+    .tag-Rare { color: #38bdf8; }
+    .tag-Common { color: #a3a3a3; }
+    .wood-row {
+      min-height: 3.5rem;
+      padding-top: 0.5rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid var(--border-soft);
+    }
+    .wood-row:hover { background: rgba(23, 23, 23, 0.55); }
+    .wood-name {
+      display: flex;
+      align-items: center;
+      gap: 0.625rem;
+      min-width: 0;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: #e5e5e5;
+    }
+    .dot {
+      width: 0.875rem;
+      height: 0.875rem;
+      border-radius: 999px;
+      flex: none;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+    .price { color: var(--accent); font-size: 0.8125rem; }
+    .qty-box { display: flex; align-items: center; gap: 0.375rem; }
+    .qty-btn {
+      width: 2.5rem;
+      height: 2.5rem;
+      display: grid;
+      place-items: center;
+      font-size: 1.125rem;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 0.25rem;
+      color: #e5e5e5;
+      user-select: none;
+    }
+    .qty-btn:active { background: #262626; }
+    .qty-input {
+      width: 2.85rem;
+      height: 2.5rem;
+      text-align: center;
+      font-size: 0.875rem;
+      color: var(--text);
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 0.25rem;
+      -moz-appearance: textfield;
+    }
+    .qty-input::-webkit-inner-spin-button,
+    .qty-input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+    .qty-input:focus { outline: none; border-color: #737373; background: #262626; }
+    .sub { font-size: 0.8125rem; color: #525252; }
+    .sub.active { color: var(--text); font-weight: 500; }
+    .bar {
+      position: fixed;
+      inset: auto 0 0;
+      z-index: 50;
+      background: rgba(10, 10, 10, 0.96);
+      border-top: 1px solid var(--border);
+      backdrop-filter: blur(8px);
+    }
+    .bar-inner {
+      max-width: 48rem;
+      margin: 0 auto;
+      padding: 0.625rem 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .preview {
+      margin: 0;
+      padding: 0.625rem;
+      font-size: 0.75rem;
+      line-height: 1.5;
+      color: #e5e5e5;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 0.25rem;
+      max-height: 9rem;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      user-select: all;
+    }
+    .bar-actions { display: flex; align-items: center; gap: 0.5rem; }
+    .total-pill {
+      padding: 0.5rem 0.625rem;
+      font-size: 0.75rem;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 0.25rem;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .total-pill strong { color: var(--accent); font-weight: 600; }
+    .btn-sec {
+      padding: 0.625rem 0.75rem;
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: #d4d4d4;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 0.25rem;
+    }
+    .btn-copy {
+      flex: 1;
+      padding: 0.625rem 1rem;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--bg);
+      background: var(--text);
+      border-radius: 0.25rem;
+    }
+    .btn-copy.copied { background: var(--accent); }
+    .btn-clear {
+      padding: 0.625rem 1rem;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: #d4d4d4;
+      background: var(--panel);
+      border: 1px solid #404040;
+      border-radius: 0.25rem;
+    }
+    .hidden { display: none !important; }
+    @media (min-width: 640px) {
+      .wrap, .bar-inner { padding-left: 1rem; padding-right: 1rem; }
+      .qty-btn, .qty-input { height: 2.75rem; }
+      .qty-btn { width: 2.75rem; }
+      .qty-input { width: 3.1rem; }
     }
   </style>
 </head>
-<body class="bg-neutral-950 text-neutral-100 min-h-screen antialiased selection:bg-neutral-700 selection:text-white">
-
-  <div id="main-container" class="max-w-3xl mx-auto px-3 py-4 sm:px-4 sm:py-6 pb-36">
-    <!-- Compact Top Bar -->
-    <div class="flex items-center justify-between border-b border-neutral-800 pb-3 mb-3 gap-2">
-      <div>
-        <h1 class="text-base font-semibold tracking-tight text-neutral-100">LT2 Wood</h1>
-      </div>
-
-      <div class="flex items-center gap-2">
-        <!-- 1x1cut / Uncut Switch -->
-        <div class="inline-flex bg-neutral-900 border border-neutral-800 rounded p-0.5" role="group" aria-label="Wood cut mode">
-          <button
-            id="mode-cut-btn"
-            type="button"
-            class="px-3 py-1.5 text-xs font-semibold rounded bg-neutral-100 text-neutral-950 transition-colors cursor-pointer"
-          >
-            1x1cut
-          </button>
-          <button
-            id="mode-uncut-btn"
-            type="button"
-            class="px-3 py-1.5 text-xs font-medium rounded text-neutral-400 hover:text-neutral-200 transition-colors cursor-pointer"
-          >
-            Uncut
-          </button>
+<body>
+  <div id="main" class="wrap">
+    <header class="topbar">
+      <h1>LT2 Wood</h1>
+      <div class="controls">
+        <div class="seg" role="group" aria-label="Wood cut mode">
+          <button id="mode-cut" type="button" class="active">1x1cut</button>
+          <button id="mode-uncut" type="button">Uncut</button>
         </div>
-
-        <button
-          id="clear-top-btn"
-          type="button"
-          class="px-3 py-1.5 text-xs font-medium text-neutral-400 bg-neutral-900 border border-neutral-800 rounded hover:text-neutral-200 hover:border-neutral-700 active:bg-neutral-800 transition-colors cursor-pointer"
-        >
-          Clear Qty
-        </button>
+        <button id="clear-top" type="button" class="btn-ghost">Clear Qty</button>
       </div>
+    </header>
+
+    <div class="grid-row col-hdr">
+      <div>Wood</div>
+      <div class="r">Price</div>
+      <div class="c">Qty</div>
+      <div class="r">Subtotal</div>
     </div>
 
-    <!-- Column Headers -->
-    <div class="grid grid-cols-12 gap-2 px-2 pb-2 text-[11px] font-medium uppercase tracking-wider text-neutral-500 border-b border-neutral-800/80">
-      <div class="col-span-4 sm:col-span-5">Wood</div>
-      <div class="col-span-2 text-right">Price</div>
-      <div class="col-span-4 sm:col-span-3 text-center">Qty</div>
-      <div class="col-span-2 text-right">Subtotal</div>
-    </div>
-
-    <!-- Wood Rows Container -->
-    <div id="wood-list" class="divide-y divide-neutral-900"></div>
+    <div id="list"></div>
   </div>
 
-  <!-- Sticky Action Bar (Hidden until at least 1 qty > 0; receipt text is collapsible) -->
-  <div
-    id="receipt-bar"
-    class="hidden fixed bottom-0 inset-x-0 bg-neutral-950/95 backdrop-blur border-t border-neutral-800 shadow-2xl z-50"
-  >
-    <div class="max-w-3xl mx-auto px-3 py-2.5 sm:px-4 space-y-2">
-      <!-- Openable Raw Receipt Preview (Hidden by default) -->
-      <pre
-        id="receipt-preview"
-        class="hidden mono text-xs leading-relaxed text-neutral-200 bg-neutral-900 border border-neutral-800 rounded p-2.5 max-h-36 overflow-y-auto whitespace-pre-wrap select-all"
-      ></pre>
-
-      <!-- Compact Action Row -->
-      <div class="flex items-center gap-2">
-        <div class="px-2.5 py-2 bg-neutral-900 border border-neutral-800 rounded text-xs mono tabular-nums shrink-0">
-          <span class="text-neutral-500 mr-1">Total</span>
-          <span id="bar-total" class="font-semibold text-emerald-400">0</span>
-        </div>
-
-        <button
-          id="toggle-receipt-btn"
-          type="button"
-          aria-expanded="false"
-          class="px-3 py-2.5 text-xs font-medium text-neutral-300 bg-neutral-900 border border-neutral-800 rounded hover:bg-neutral-800 hover:text-white active:bg-neutral-700 transition-colors cursor-pointer shrink-0"
-        >
-          Receipt
-        </button>
-
-        <button
-          id="copy-btn"
-          type="button"
-          class="flex-1 px-4 py-2.5 text-sm font-semibold text-neutral-950 bg-neutral-100 rounded hover:bg-white active:bg-neutral-300 transition-colors cursor-pointer"
-        >
-          Copy
-        </button>
-
-        <button
-          id="clear-bottom-btn"
-          type="button"
-          class="px-4 py-2.5 text-sm font-medium text-neutral-300 bg-neutral-900 border border-neutral-700 rounded hover:bg-neutral-800 hover:text-white active:bg-neutral-700 transition-colors cursor-pointer shrink-0"
-        >
-          Clear
-        </button>
+  <div id="bar" class="bar hidden">
+    <div class="bar-inner">
+      <pre id="preview" class="preview mono hidden"></pre>
+      <div class="bar-actions">
+        <div class="total-pill mono">Total <strong id="total">0</strong></div>
+        <button id="toggle-receipt" type="button" class="btn-sec" aria-expanded="false">Receipt</button>
+        <button id="copy-btn" type="button" class="btn-copy">Copy</button>
+        <button id="clear-bot" type="button" class="btn-clear">Clear</button>
       </div>
     </div>
   </div>
 
   <script>
-    (function () {
-      // =====================================================================
-      // EDIT WOOD PRICES & TAGS HERE
-      // tag order (hardest -> easiest): Unique, Seasonal, Rare, Common
-      // uncutPrice = price for Uncut | cutPrice = price for 1x1cut
-      // =====================================================================
+    (() => {
       const TAG_ORDER = ['Unique', 'Seasonal', 'Rare', 'Common'];
-
-      const TAG_STYLES = {
-        Unique:   { header: 'text-fuchsia-400/90', badge: 'bg-fuchsia-500/15 text-fuchsia-300 border-fuchsia-500/30' },
-        Seasonal: { header: 'text-amber-400/90',   badge: 'bg-amber-500/15 text-amber-300 border-amber-500/30' },
-        Rare:     { header: 'text-sky-400/90',     badge: 'bg-sky-500/15 text-sky-300 border-sky-500/30' },
-        Common:   { header: 'text-neutral-400',    badge: 'bg-neutral-800 text-neutral-300 border-neutral-700' }
-      };
-
       const WOODS = [
-        // Unique (1)
         { id: 'phantom',     name: 'Phantom',     tag: 'Unique',   uncutPrice: 3500000, cutPrice: 1500000, color: '#6A0DAD' },
-        // Seasonal (4)
         { id: 'blue_spruce', name: 'Blue Spruce', tag: 'Seasonal', uncutPrice: 2000000, cutPrice: 800000,  color: '#9FADC0' },
         { id: 'maple',       name: 'Maple',       tag: 'Seasonal', uncutPrice: 3000000, cutPrice: 750000,  color: '#958988' },
         { id: 'spooky',      name: 'Spooky',      tag: 'Seasonal', uncutPrice: 2500000, cutPrice: 500000,  color: '#AA5500' },
         { id: 'sinister',    name: 'Sinister',    tag: 'Seasonal', uncutPrice: 3000000, cutPrice: 850000,  color: '#FFA500' },
-        // Rare (5)
         { id: 'palm',        name: 'Palm',        tag: 'Rare',     uncutPrice: 500000,  cutPrice: 150000,  color: '#E2DCBC' },
         { id: 'frost',       name: 'Frost',       tag: 'Rare',     uncutPrice: 450000,  cutPrice: 150000,  color: '#9FF3E9' },
         { id: 'koa',         name: 'Koa',         tag: 'Rare',     uncutPrice: 400000,  cutPrice: 150000,  color: '#8F4C2A' },
         { id: 'snowglow',    name: 'Snowglow',    tag: 'Rare',     uncutPrice: 500000,  cutPrice: 150000,  color: '#FFFF00' },
         { id: 'cavecrawler', name: 'Cavecrawler', tag: 'Rare',     uncutPrice: 400000,  cutPrice: 150000,  color: '#102ADC' },
-        // Common (10)
         { id: 'oak',         name: 'Oak',         tag: 'Common',   uncutPrice: 200000,  cutPrice: 50000,   color: '#CC8E69' },
         { id: 'elm',         name: 'Elm',         tag: 'Common',   uncutPrice: 250000,  cutPrice: 25000,   color: '#EAB892' },
         { id: 'cherry',      name: 'Cherry',      tag: 'Common',   uncutPrice: 250000,  cutPrice: 50000,   color: '#A34B4B' },
         { id: 'birch',       name: 'Birch',       tag: 'Common',   uncutPrice: 250000,  cutPrice: 100000,  color: '#CDCDCD' },
         { id: 'walnut',      name: 'Walnut',      tag: 'Common',   uncutPrice: 300000,  cutPrice: 100000,  color: '#694028' },
-        { id: 'fir',         name: 'Fir',         tag: 'Common',   uncutPrice: 500000,  cutPrice: 150000,   color: '#D7C59A' },
+        { id: 'fir',         name: 'Fir',         tag: 'Common',   uncutPrice: 500000,  cutPrice: 150000,  color: '#D7C59A' },
         { id: 'pine',        name: 'Pine',        tag: 'Common',   uncutPrice: 200000,  cutPrice: 50000,   color: '#D7C59A' },
         { id: 'volcano',     name: 'Volcano',     tag: 'Common',   uncutPrice: 300000,  cutPrice: 100000,  color: '#FF0000' },
         { id: 'gold',        name: 'Gold',        tag: 'Common',   uncutPrice: 250000,  cutPrice: 100000,  color: '#E29B40' },
         { id: 'zombie',      name: 'Zombie',      tag: 'Common',   uncutPrice: 200000,  cutPrice: 100000,  color: '#348E40' }
-      ];
+      ].sort((a, b) => TAG_ORDER.indexOf(a.tag) - TAG_ORDER.indexOf(b.tag));
 
-      // Enforce Unique -> Seasonal -> Rare -> Common order while keeping relative order inside each tag
-      const ORDERED_WOODS = [...WOODS].sort((a, b) => {
-        const ia = TAG_ORDER.indexOf(a.tag);
-        const ib = TAG_ORDER.indexOf(b.tag);
-        return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
-      });
+      const byId = Object.fromEntries(WOODS.map(w => [w.id, w]));
+      const qty = { cut: {}, uncut: {} };
+      WOODS.forEach(w => { qty.cut[w.id] = 0; qty.uncut[w.id] = 0; });
 
-      // Active mode: 'cut' (1x1cut default) | 'uncut'
-      let currentMode = 'cut';
+      let mode = 'cut';
       let receiptOpen = false;
+      let copyTimer = null;
 
-      // Lookup map & separate quantities per mode so you can mix Uncut + 1x1cut in one receipt
-      const woodById = {};
-      const quantities = {
-        uncut: {},
-        cut: {}
+      const $ = id => document.getElementById(id);
+      const mainEl = $('main'), listEl = $('list'), barEl = $('bar'), previewEl = $('preview');
+      const totalEl = $('total'), toggleBtn = $('toggle-receipt'), copyBtn = $('copy-btn');
+      const modeCutBtn = $('mode-cut'), modeUncutBtn = $('mode-uncut');
+
+      const priceOf = (w, m = mode) => (m === 'cut' ? w.cutPrice : w.uncutPrice);
+      const fmtKM = n => {
+        n = Number(n) || 0;
+        if (n >= 1e6) return (n / 1e6).toFixed(2).replace(/\.?0+$/, '') + 'M';
+        if (n >= 1e3) return (n / 1e3).toFixed(2).replace(/\.?0+$/, '') + 'K';
+        return String(n);
       };
-      ORDERED_WOODS.forEach(w => {
-        woodById[w.id] = w;
-        quantities.uncut[w.id] = 0;
-        quantities.cut[w.id] = 0;
-      });
 
-      // DOM elements
-      const mainContainerEl = document.getElementById('main-container');
-      const woodListEl = document.getElementById('wood-list');
-      const receiptBarEl = document.getElementById('receipt-bar');
-      const receiptPreviewEl = document.getElementById('receipt-preview');
-      const barTotalEl = document.getElementById('bar-total');
-      const toggleReceiptBtn = document.getElementById('toggle-receipt-btn');
-      const copyBtn = document.getElementById('copy-btn');
-      const clearTopBtn = document.getElementById('clear-top-btn');
-      const clearBottomBtn = document.getElementById('clear-bottom-btn');
-      const modeUncutBtn = document.getElementById('mode-uncut-btn');
-      const modeCutBtn = document.getElementById('mode-cut-btn');
+      const syncPad = () => {
+        mainEl.style.paddingBottom = barEl.classList.contains('hidden') ? '2rem' : `${barEl.offsetHeight + 20}px`;
+      };
 
-      function getPrice(wood, mode = currentMode) {
-        return mode === 'cut' ? wood.cutPrice : wood.uncutPrice;
-      }
+      const paintRow = id => {
+        const w = byId[id];
+        const p = priceOf(w);
+        const q = qty[mode][id] || 0;
+        const sub = q * p;
+        $(`p-${id}`).textContent = fmtKM(p);
+        const inp = $(`q-${id}`);
+        if (document.activeElement !== inp) inp.value = q ? q : '';
+        const subEl = $(`s-${id}`);
+        subEl.textContent = sub ? fmtKM(sub) : '—';
+        subEl.classList.toggle('active', sub > 0);
+      };
 
-      // Format numbers into clean K / M shorthand (e.g. 1500 -> 1.5K, 1000000 -> 1M, 1250000 -> 1.25M)
-      function formatKM(num) {
-        const n = Number(num) || 0;
-        if (n >= 1000000) {
-          return (n / 1000000).toFixed(2).replace(/\.?0+$/, '') + 'M';
-        }
-        if (n >= 1000) {
-          return (n / 1000).toFixed(2).replace(/\.?0+$/, '') + 'K';
-        }
-        return n.toFixed(2).replace(/\.?0+$/, '');
-      }
-
-      function syncBottomPadding() {
-        if (!mainContainerEl) return;
-        if (receiptBarEl.classList.contains('hidden')) {
-          mainContainerEl.style.paddingBottom = '2rem';
-        } else {
-          mainContainerEl.style.paddingBottom = `${receiptBarEl.offsetHeight + 20}px`;
-        }
-      }
-
-      function updateRow(id) {
-        const wood = woodById[id];
-        const price = getPrice(wood, currentMode);
-        const qty = quantities[currentMode][id] || 0;
-        const sub = qty * price;
-
-        const priceEl = document.getElementById(`price-${id}`);
-        if (priceEl) priceEl.textContent = formatKM(price);
-
-        const qtyInput = document.getElementById(`qty-${id}`);
-        if (qtyInput && document.activeElement !== qtyInput) {
-          qtyInput.value = qty > 0 ? qty : '';
-        }
-
-        const subEl = document.getElementById(`sub-${id}`);
-        if (subEl) {
-          subEl.textContent = sub > 0 ? formatKM(sub) : '—';
-          subEl.className = sub > 0
-            ? 'col-span-2 text-right mono text-xs sm:text-sm font-medium text-neutral-100 tabular-nums'
-            : 'col-span-2 text-right mono text-xs sm:text-sm text-neutral-600 tabular-nums';
-        }
-      }
-
-      function formatReceiptLine(wood, qty, price) {
-        const sub = qty * price;
-        const priceLabel = qty === 1 ? '' : ` (@ ${formatKM(price)})`;
-        return `> ${qty}x ${wood.name}${priceLabel} = ${formatKM(sub)}`;
-      }
-
-      function buildReceiptText() {
+      const buildReceipt = () => {
         const lines = [];
         let total = 0;
-
-        // Uncut items
-        const uncutLines = [];
-        ORDERED_WOODS.forEach(w => {
-          const qty = quantities.uncut[w.id] || 0;
-          if (qty > 0) {
-            const price = getPrice(w, 'uncut');
-            total += qty * price;
-            uncutLines.push(formatReceiptLine(w, qty, price));
+        for (const [m, label] of [['uncut', '__Uncut__'], ['cut', '__1x1cut__']]) {
+          const group = [];
+          for (const w of WOODS) {
+            const q = qty[m][w.id] || 0;
+            if (!q) continue;
+            const p = priceOf(w, m);
+            const sub = q * p;
+            total += sub;
+            group.push(q === 1 ? `> 1x ${w.name} = ${fmtKM(sub)}` : `> ${q}x ${w.name} (@ ${fmtKM(p)}) = ${fmtKM(sub)}`);
           }
-        });
-        if (uncutLines.length > 0) {
-          lines.push(...uncutLines);
-          lines.push('__Uncut__');
+          if (group.length) lines.push(...group, label);
         }
-
-        // 1x1cut items
-        const cutLines = [];
-        ORDERED_WOODS.forEach(w => {
-          const qty = quantities.cut[w.id] || 0;
-          if (qty > 0) {
-            const price = getPrice(w, 'cut');
-            total += qty * price;
-            cutLines.push(formatReceiptLine(w, qty, price));
-          }
-        });
-        if (cutLines.length > 0) {
-          lines.push(...cutLines);
-          lines.push('__1x1cut__');
-        }
-
-        if (lines.length === 0) return { text: '', total: 0 };
-
-        lines.push(`**Total: ${formatKM(total)}**`);
+        if (!lines.length) return { text: '', total: 0 };
+        lines.push(`**Total: ${fmtKM(total)}**`);
         return { text: lines.join('\n'), total };
-      }
+      };
 
-      function updateReceipt() {
-        const { text, total } = buildReceiptText();
-
+      const syncBar = () => {
+        const { text, total } = buildReceipt();
         if (!text) {
-          receiptBarEl.classList.add('hidden');
-          receiptPreviewEl.textContent = '';
+          barEl.classList.add('hidden');
+          previewEl.textContent = '';
           receiptOpen = false;
-          receiptPreviewEl.classList.add('hidden');
-          toggleReceiptBtn.setAttribute('aria-expanded', 'false');
-          toggleReceiptBtn.textContent = 'Receipt';
-          syncBottomPadding();
+          previewEl.classList.add('hidden');
+          toggleBtn.textContent = 'Receipt';
+          toggleBtn.setAttribute('aria-expanded', 'false');
+          syncPad();
           return;
         }
+        totalEl.textContent = fmtKM(total);
+        previewEl.textContent = text;
+        barEl.classList.remove('hidden');
+        syncPad();
+      };
 
-        barTotalEl.textContent = formatKM(total);
-        receiptPreviewEl.textContent = text;
-        receiptBarEl.classList.remove('hidden');
-        syncBottomPadding();
-      }
+      const render = () => {
+        const seen = new Set();
+        const html = [];
+        for (const w of WOODS) {
+          if (!seen.has(w.tag)) {
+            seen.add(w.tag);
+            html.push(`<div class="sec-hdr tag-${w.tag}${seen.size === 1 ? ' first' : ''}">${w.tag}</div>`);
+          }
+          html.push(`
+            <div class="grid-row wood-row" data-id="${w.id}">
+              <div class="wood-name"><span class="dot" style="background:${w.color}"></span><span>${w.name}</span></div>
+              <div id="p-${w.id}" class="r mono price">${fmtKM(priceOf(w))}</div>
+              <div class="qty-box">
+                <button type="button" class="qty-btn" data-act="-" aria-label="Decrease ${w.name}">−</button>
+                <input id="q-${w.id}" type="number" min="0" placeholder="0" class="qty-input mono" aria-label="${w.name} quantity">
+                <button type="button" class="qty-btn" data-act="+" aria-label="Increase ${w.name}">+</button>
+              </div>
+              <div id="s-${w.id}" class="r mono sub">—</div>
+            </div>
+          `);
+        }
+        listEl.innerHTML = html.join('');
+      };
 
-      function toggleReceipt() {
+      const setQty = (id, next) => {
+        qty[mode][id] = Math.max(0, next | 0);
+        paintRow(id);
+        syncBar();
+      };
+
+      listEl.addEventListener('click', e => {
+        const btn = e.target.closest('.qty-btn');
+        if (!btn) return;
+        const id = btn.closest('.wood-row').dataset.id;
+        setQty(id, (qty[mode][id] || 0) + (btn.dataset.act === '+' ? 1 : -1));
+      });
+
+      listEl.addEventListener('input', e => {
+        const inp = e.target.closest('.qty-input');
+        if (!inp) return;
+        const id = inp.closest('.wood-row').dataset.id;
+        setQty(id, parseInt(inp.value, 10) || 0);
+      });
+
+      const setMode = m => {
+        if (mode === m) return;
+        mode = m;
+        modeCutBtn.classList.toggle('active', m === 'cut');
+        modeUncutBtn.classList.toggle('active', m === 'uncut');
+        WOODS.forEach(w => paintRow(w.id));
+      };
+
+      const clearAll = () => {
+        WOODS.forEach(w => { qty.cut[w.id] = 0; qty.uncut[w.id] = 0; paintRow(w.id); });
+        syncBar();
+      };
+
+      modeCutBtn.onclick = () => setMode('cut');
+      modeUncutBtn.onclick = () => setMode('uncut');
+      $('clear-top').onclick = clearAll;
+      $('clear-bot').onclick = clearAll;
+
+      toggleBtn.onclick = () => {
         receiptOpen = !receiptOpen;
-        receiptPreviewEl.classList.toggle('hidden', !receiptOpen);
-        toggleReceiptBtn.setAttribute('aria-expanded', String(receiptOpen));
-        toggleReceiptBtn.textContent = receiptOpen ? 'Hide' : 'Receipt';
-        syncBottomPadding();
-      }
+        previewEl.classList.toggle('hidden', !receiptOpen);
+        toggleBtn.textContent = receiptOpen ? 'Hide' : 'Receipt';
+        toggleBtn.setAttribute('aria-expanded', String(receiptOpen));
+        syncPad();
+      };
 
-      function setMode(mode) {
-        if (currentMode === mode) return;
-        currentMode = mode;
-
-        if (mode === 'uncut') {
-          modeUncutBtn.className = 'px-3 py-1.5 text-xs font-semibold rounded bg-neutral-100 text-neutral-950 transition-colors cursor-pointer';
-          modeCutBtn.className = 'px-3 py-1.5 text-xs font-medium rounded text-neutral-400 hover:text-neutral-200 transition-colors cursor-pointer';
-        } else {
-          modeCutBtn.className = 'px-3 py-1.5 text-xs font-semibold rounded bg-neutral-100 text-neutral-950 transition-colors cursor-pointer';
-          modeUncutBtn.className = 'px-3 py-1.5 text-xs font-medium rounded text-neutral-400 hover:text-neutral-200 transition-colors cursor-pointer';
-        }
-
-        ORDERED_WOODS.forEach(w => {
-          const qtyInput = document.getElementById(`qty-${w.id}`);
-          const qty = quantities[currentMode][w.id] || 0;
-          if (qtyInput) qtyInput.value = qty > 0 ? qty : '';
-          updateRow(w.id);
-        });
-      }
-
-      function renderWoods() {
-        const fragment = document.createDocumentFragment();
-        const seenTags = new Set();
-
-        ORDERED_WOODS.forEach(w => {
-          if (!seenTags.has(w.tag)) {
-            seenTags.add(w.tag);
-            const style = TAG_STYLES[w.tag] || TAG_STYLES.Common;
-            const divHeader = document.createElement('div');
-            divHeader.className = `px-2 ${seenTags.size === 1 ? 'pt-2.5' : 'pt-4'} pb-1 text-[10px] font-semibold uppercase tracking-widest ${style.header} bg-neutral-950`;
-            divHeader.textContent = w.tag;
-            fragment.appendChild(divHeader);
-          }
-
-          const tagStyle = TAG_STYLES[w.tag] || TAG_STYLES.Common;
-          const row = document.createElement('div');
-          row.className = 'grid grid-cols-12 gap-2 items-center px-2 py-2.5 min-h-[3.5rem] hover:bg-neutral-900/50 transition-colors';
-
-          // Wood Name + Color Dot + Tag Badge
-          const nameCol = document.createElement('div');
-          nameCol.className = 'col-span-4 sm:col-span-5 flex items-center gap-2 min-w-0';
-          nameCol.innerHTML = `
-            <span class="w-3.5 h-3.5 rounded-full shrink-0 border border-white/15" style="background-color: ${w.color}"></span>
-            <span class="text-sm font-medium text-neutral-200 truncate">${w.name}</span>
-            <span class="hidden sm:inline-block px-1.5 py-0.5 text-[10px] font-medium rounded border shrink-0 ${tagStyle.badge}">${w.tag}</span>
-          `;
-
-          // Fixed Price Display (emerald green, K/M formatted)
-          const priceCol = document.createElement('div');
-          priceCol.id = `price-${w.id}`;
-          priceCol.className = 'col-span-2 text-right mono text-xs sm:text-sm text-emerald-400 tabular-nums';
-          priceCol.textContent = formatKM(getPrice(w, currentMode));
-
-          // Bigger Fast Qty Controls (- / input / +)
-          const qtyCol = document.createElement('div');
-          qtyCol.className = 'col-span-4 sm:col-span-3 flex items-center justify-center gap-1.5';
-
-          const minusBtn = document.createElement('button');
-          minusBtn.type = 'button';
-          minusBtn.textContent = '−';
-          minusBtn.setAttribute('aria-label', `Decrease ${w.name} quantity`);
-          minusBtn.className = 'w-10 h-10 sm:w-11 sm:h-11 flex items-center justify-center text-lg font-medium bg-neutral-900 border border-neutral-800 rounded text-neutral-200 hover:bg-neutral-800 hover:text-white active:bg-neutral-700 cursor-pointer shrink-0 select-none';
-
-          const qtyInput = document.createElement('input');
-          qtyInput.type = 'number';
-          qtyInput.min = '0';
-          qtyInput.id = `qty-${w.id}`;
-          qtyInput.value = quantities[currentMode][w.id] || '';
-          qtyInput.placeholder = '0';
-          qtyInput.setAttribute('aria-label', `${w.name} quantity`);
-          qtyInput.className = 'mono w-11 sm:w-12 h-10 text-center text-sm bg-neutral-900 border border-neutral-800 rounded px-1 text-neutral-100 placeholder-neutral-600 focus:outline-none focus:border-neutral-500 focus:bg-neutral-800';
-
-          const plusBtn = document.createElement('button');
-          plusBtn.type = 'button';
-          plusBtn.textContent = '+';
-          plusBtn.setAttribute('aria-label', `Increase ${w.name} quantity`);
-          plusBtn.className = 'w-10 h-10 sm:w-11 sm:h-11 flex items-center justify-center text-lg font-medium bg-neutral-900 border border-neutral-800 rounded text-neutral-200 hover:bg-neutral-800 hover:text-white active:bg-neutral-700 cursor-pointer shrink-0 select-none';
-
-          minusBtn.addEventListener('click', () => {
-            const next = Math.max(0, (quantities[currentMode][w.id] || 0) - 1);
-            quantities[currentMode][w.id] = next;
-            qtyInput.value = next > 0 ? next : '';
-            updateRow(w.id);
-            updateReceipt();
-          });
-
-          plusBtn.addEventListener('click', () => {
-            const next = (quantities[currentMode][w.id] || 0) + 1;
-            quantities[currentMode][w.id] = next;
-            qtyInput.value = next;
-            updateRow(w.id);
-            updateReceipt();
-          });
-
-          qtyInput.addEventListener('input', () => {
-            const val = parseInt(qtyInput.value, 10);
-            quantities[currentMode][w.id] = !isNaN(val) && val > 0 ? val : 0;
-            updateRow(w.id);
-            updateReceipt();
-          });
-
-          qtyCol.appendChild(minusBtn);
-          qtyCol.appendChild(qtyInput);
-          qtyCol.appendChild(plusBtn);
-
-          // Subtotal Column
-          const subCol = document.createElement('div');
-          subCol.id = `sub-${w.id}`;
-          subCol.className = 'col-span-2 text-right mono text-xs sm:text-sm text-neutral-600 tabular-nums';
-          subCol.textContent = '—';
-
-          row.appendChild(nameCol);
-          row.appendChild(priceCol);
-          row.appendChild(qtyCol);
-          row.appendChild(subCol);
-          fragment.appendChild(row);
-        });
-
-        woodListEl.innerHTML = '';
-        woodListEl.appendChild(fragment);
-      }
-
-      function clearQuantities() {
-        ORDERED_WOODS.forEach(w => {
-          quantities.uncut[w.id] = 0;
-          quantities.cut[w.id] = 0;
-          const input = document.getElementById(`qty-${w.id}`);
-          if (input) input.value = '';
-          updateRow(w.id);
-        });
-        updateReceipt();
-      }
-
-      let copyTimeout = null;
-      function copyReceipt() {
-        const { text } = buildReceiptText();
+      copyBtn.onclick = () => {
+        const { text } = buildReceipt();
         if (!text) return;
-
-        // Use execCommand('copy') for universal iframe/local compatibility
-        const textarea = document.createElement('textarea');
-        textarea.value = text;
-        textarea.style.position = 'fixed';
-        textarea.style.opacity = '0';
-        document.body.appendChild(textarea);
-        textarea.select();
-        try {
-          document.execCommand('copy');
-        } catch (err) {
-          if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(text).catch(() => {});
-          }
-        }
-        document.body.removeChild(textarea);
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.cssText = 'position:fixed;opacity:0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); } catch {}
+        document.body.removeChild(ta);
+        if (navigator.clipboard?.writeText) navigator.clipboard.writeText(text).catch(() => {});
 
         copyBtn.textContent = 'Copied!';
-        copyBtn.classList.remove('bg-neutral-100', 'text-neutral-950');
-        copyBtn.classList.add('bg-emerald-500', 'text-neutral-950');
-        if (copyTimeout) clearTimeout(copyTimeout);
-        copyTimeout = setTimeout(() => {
+        copyBtn.classList.add('copied');
+        clearTimeout(copyTimer);
+        copyTimer = setTimeout(() => {
           copyBtn.textContent = 'Copy';
-          copyBtn.classList.remove('bg-emerald-500');
-          copyBtn.classList.add('bg-neutral-100');
+          copyBtn.classList.remove('copied');
         }, 1200);
-      }
+      };
 
-      // Wire events
-      modeUncutBtn.addEventListener('click', () => setMode('uncut'));
-      modeCutBtn.addEventListener('click', () => setMode('cut'));
-      toggleReceiptBtn.addEventListener('click', toggleReceipt);
-      copyBtn.addEventListener('click', copyReceipt);
-      clearTopBtn.addEventListener('click', clearQuantities);
-      clearBottomBtn.addEventListener('click', clearQuantities);
-
-      // Initialize
-      renderWoods();
-      updateReceipt();
+      render();
+      syncBar();
     })();
   </script>
 </body>
