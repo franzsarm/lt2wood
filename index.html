@@ -7,6 +7,9 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     /* Ultra-minimal custom styles for speed and crispness */
+    html {
+      scroll-padding-bottom: 16rem;
+    }
     input[type="number"]::-webkit-inner-spin-button,
     input[type="number"]::-webkit-outer-spin-button {
       -webkit-appearance: none;
@@ -25,7 +28,7 @@
 </head>
 <body class="bg-neutral-950 text-neutral-100 min-h-screen antialiased selection:bg-neutral-700 selection:text-white">
 
-  <div class="max-w-3xl mx-auto px-3 py-4 sm:px-4 sm:py-6 pb-48">
+  <div id="main-container" class="max-w-3xl mx-auto px-3 py-4 sm:px-4 sm:py-6 pb-48">
     <!-- Compact Top Bar -->
     <div class="flex items-center justify-between border-b border-neutral-800 pb-3 mb-3 gap-2">
       <div>
@@ -33,7 +36,7 @@
       </div>
 
       <div class="flex items-center gap-2">
-        <!-- Uncut / 1x1cut Switch -->
+        <!-- 1x1cut / Uncut Switch -->
         <div class="inline-flex bg-neutral-900 border border-neutral-800 rounded p-0.5" role="group" aria-label="Wood cut mode">
           <button
             id="mode-cut-btn"
@@ -83,7 +86,7 @@
         <!-- Raw Receipt Preview (No header) -->
         <pre
           id="receipt-preview"
-          class="mono flex-1 text-xs leading-relaxed text-neutral-200 bg-neutral-900 border border-neutral-800 rounded p-2.5 max-h-40 overflow-y-auto whitespace-pre-wrap select-all"
+          class="mono flex-1 text-xs leading-relaxed text-neutral-200 bg-neutral-900 border border-neutral-800 rounded p-2.5 max-h-24 sm:max-h-40 overflow-y-auto whitespace-pre-wrap select-all"
         ></pre>
 
         <!-- Fast Actions -->
@@ -114,31 +117,31 @@
       // uncutPrice = price for Uncut | cutPrice = price for 1x1cut
       // =====================================================================
       const WOODS = [
+        // Seasonal (4) - FIRST
+        { id: 'blue_spruce', name: 'Blue Spruce', category: 'seasonal', uncutPrice: 2000000,   cutPrice: 800000,    color: '#9FADC0' },
+        { id: 'maple',       name: 'Maple',       category: 'seasonal', uncutPrice: 3000000,   cutPrice: 750000,    color: '#958988' },
+        { id: 'spooky',      name: 'Spooky',      category: 'seasonal', uncutPrice: 2500000,   cutPrice: 500000,   color: '#AA5500' },
+        { id: 'sinister',    name: 'Sinister',    category: 'seasonal', uncutPrice: 3000000,   cutPrice: 850000,   color: '#FFA500' },
         // Standard (16)
-        { id: 'oak',         name: 'Oak',         category: 'standard', uncutPrice: 250000, cutPrice: 100000, color: '#CC8E69' },
-        { id: 'birch',       name: 'Birch',       category: 'standard', uncutPrice: 40,     cutPrice: 40,     color: '#CDCDCD' },
-        { id: 'cherry',      name: 'Cherry',      category: 'standard', uncutPrice: 40,     cutPrice: 40,     color: '#A34B4B' },
-        { id: 'elm',         name: 'Elm',         category: 'standard', uncutPrice: 50,     cutPrice: 50,     color: '#EAB892' },
-        { id: 'walnut',      name: 'Walnut',      category: 'standard', uncutPrice: 70,     cutPrice: 70,     color: '#694028' },
-        { id: 'koa',         name: 'Koa',         category: 'standard', uncutPrice: 100,    cutPrice: 100,    color: '#8F4C2A' },
-        { id: 'fir',         name: 'Fir',         category: 'standard', uncutPrice: 75,     cutPrice: 75,     color: '#D7C59A' },
-        { id: 'pine',        name: 'Pine',        category: 'standard', uncutPrice: 75,     cutPrice: 75,     color: '#D7C59A' },
-        { id: 'palm',        name: 'Palm',        category: 'standard', uncutPrice: 150,    cutPrice: 150,    color: '#E2DCBC' },
-        { id: 'volcano',     name: 'Volcano',     category: 'standard', uncutPrice: 150,    cutPrice: 150,    color: '#FF0000' },
-        { id: 'snowglow',    name: 'Snowglow',    category: 'standard', uncutPrice: 120,    cutPrice: 120,    color: '#FFFF00' },
-        { id: 'gold',        name: 'Gold',        category: 'standard', uncutPrice: 100,    cutPrice: 100,    color: '#E29B40' },
-        { id: 'zombie',      name: 'Zombie',      category: 'standard', uncutPrice: 120,    cutPrice: 120,    color: '#348E40' },
-        { id: 'cavecrawler', name: 'Cavecrawler', category: 'standard', uncutPrice: 200,    cutPrice: 200,    color: '#102ADC' },
-        { id: 'frost',       name: 'Frost',       category: 'standard', uncutPrice: 300,    cutPrice: 300,    color: '#9FF3E9' },
-        { id: 'phantom',     name: 'Phantom',     category: 'standard', uncutPrice: 500,    cutPrice: 500,    color: '#6A0DAD' },
-        // Seasonal (4)
-        { id: 'blue_spruce', name: 'Blue Spruce', category: 'seasonal', uncutPrice: 500,    cutPrice: 500,    color: '#9FADC0' },
-        { id: 'maple',       name: 'Maple',       category: 'seasonal', uncutPrice: 400,    cutPrice: 400,    color: '#958988' },
-        { id: 'spooky',      name: 'Spooky',      category: 'seasonal', uncutPrice: 1000,   cutPrice: 1000,   color: '#AA5500' },
-        { id: 'sinister',    name: 'Sinister',    category: 'seasonal', uncutPrice: 2000,   cutPrice: 2000,   color: '#FFA500' }
+        { id: 'oak',         name: 'Oak',         category: 'standard', uncutPrice: 200000, cutPrice: 50000, color: '#CC8E69' },
+        { id: 'birch',       name: 'Birch',       category: 'standard', uncutPrice: 250000, cutPrice: 100000, color: '#CDCDCD' },
+        { id: 'cherry',      name: 'Cherry',      category: 'standard', uncutPrice: 250000,     cutPrice: 50000,     color: '#A34B4B' },
+        { id: 'elm',         name: 'Elm',         category: 'standard', uncutPrice: 250000,     cutPrice: 25000,     color: '#EAB892' },
+        { id: 'walnut',      name: 'Walnut',      category: 'standard', uncutPrice: 300000,     cutPrice: 100000,     color: '#694028' },
+        { id: 'koa',         name: 'Koa',         category: 'standard', uncutPrice: 400000,    cutPrice: 150000,    color: '#8F4C2A' },
+        { id: 'fir',         name: 'Fir',         category: 'standard', uncutPrice: 500000,     cutPrice: 50000,     color: '#D7C59A' },
+        { id: 'pine',        name: 'Pine',        category: 'standard', uncutPrice: 200000,     cutPrice: 50000,     color: '#D7C59A' },
+        { id: 'palm',        name: 'Palm',        category: 'standard', uncutPrice: 500000,    cutPrice: 150000,    color: '#E2DCBC' },
+        { id: 'volcano',     name: 'Volcano',     category: 'standard', uncutPrice: 300000,    cutPrice: 100000,    color: '#FF0000' },
+        { id: 'snowglow',    name: 'Snowglow',    category: 'standard', uncutPrice: 500000,    cutPrice: 150000,    color: '#FFFF00' },
+        { id: 'gold',        name: 'Gold',        category: 'standard', uncutPrice: 250000,    cutPrice: 100000,    color: '#E29B40' },
+        { id: 'zombie',      name: 'Zombie',      category: 'standard', uncutPrice: 200000,    cutPrice: 100000,    color: '#348E40' },
+        { id: 'cavecrawler', name: 'Cavecrawler', category: 'standard', uncutPrice: 400000,    cutPrice: 150000,    color: '#102ADC' },
+        { id: 'frost',       name: 'Frost',       category: 'standard', uncutPrice: 450000,    cutPrice: 150000,    color: '#9FF3E9' },
+        { id: 'phantom',     name: 'Phantom',     category: 'standard', uncutPrice: 3500000,    cutPrice: 1500000,    color: '#6A0DAD' }
       ];
 
-      // Active mode: 'uncut' | 'cut'
+      // Active mode: 'cut' (1x1cut default) | 'uncut'
       let currentMode = 'cut';
 
       // Lookup map & separate quantities per mode so you can mix Uncut + 1x1cut in one receipt
@@ -154,6 +157,7 @@
       });
 
       // DOM elements
+      const mainContainerEl = document.getElementById('main-container');
       const woodListEl = document.getElementById('wood-list');
       const receiptBarEl = document.getElementById('receipt-bar');
       const receiptPreviewEl = document.getElementById('receipt-preview');
@@ -241,12 +245,18 @@
         if (lines.length === 0) {
           receiptBarEl.classList.add('hidden');
           receiptPreviewEl.textContent = '';
+          if (mainContainerEl) mainContainerEl.style.paddingBottom = '2rem';
           return;
         }
 
         lines.push(`**Total: ${formatKM(total)}**`);
         receiptPreviewEl.textContent = lines.join('\n');
         receiptBarEl.classList.remove('hidden');
+
+        // Keep enough bottom scroll space so the sticky bar never hides the last rows
+        if (mainContainerEl) {
+          mainContainerEl.style.paddingBottom = `${receiptBarEl.offsetHeight + 24}px`;
+        }
       }
 
       function setMode(mode) {
@@ -272,13 +282,22 @@
       function renderWoods() {
         const fragment = document.createDocumentFragment();
         let addedSeasonalDivider = false;
+        let addedStandardDivider = false;
 
         WOODS.forEach(w => {
           if (w.category === 'seasonal' && !addedSeasonalDivider) {
             addedSeasonalDivider = true;
             const divHeader = document.createElement('div');
-            divHeader.className = 'px-2 pt-3 pb-1 text-[10px] font-semibold uppercase tracking-widest text-amber-500/80 bg-neutral-950';
+            divHeader.className = 'px-2 pt-2 pb-1 text-[10px] font-semibold uppercase tracking-widest text-amber-500/80 bg-neutral-950';
             divHeader.textContent = 'Seasonal';
+            fragment.appendChild(divHeader);
+          }
+
+          if (w.category === 'standard' && !addedStandardDivider) {
+            addedStandardDivider = true;
+            const divHeader = document.createElement('div');
+            divHeader.className = 'px-2 pt-3 pb-1 text-[10px] font-semibold uppercase tracking-widest text-neutral-500 bg-neutral-950';
+            divHeader.textContent = 'Standard';
             fragment.appendChild(divHeader);
           }
 
@@ -293,10 +312,10 @@
             <span class="text-xs sm:text-sm font-medium text-neutral-200 truncate">${w.name}</span>
           `;
 
-          // Fixed Price Display (plain text, K/M formatted)
+          // Fixed Price Display (emerald green, K/M formatted)
           const priceCol = document.createElement('div');
           priceCol.id = `price-${w.id}`;
-          priceCol.className = 'col-span-3 sm:col-span-2 text-right mono text-xs sm:text-sm text-neutral-400 tabular-nums';
+          priceCol.className = 'col-span-3 sm:col-span-2 text-right mono text-xs sm:text-sm text-emerald-400 tabular-nums';
           priceCol.textContent = formatKM(getPrice(w, currentMode));
 
           // Fast Qty Controls (- / input / +)
