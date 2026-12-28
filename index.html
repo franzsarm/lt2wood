@@ -126,33 +126,52 @@
   <script>
     (function () {
       // =====================================================================
-      // EDIT WOOD PRICES HERE (use full numbers, e.g. 1500 = 1.5K, 1000000 = 1M)
+      // EDIT WOOD PRICES & TAGS HERE
+      // tag order (hardest -> easiest): Unique, Seasonal, Rare, Common
       // uncutPrice = price for Uncut | cutPrice = price for 1x1cut
       // =====================================================================
+      const TAG_ORDER = ['Unique', 'Seasonal', 'Rare', 'Common'];
+
+      const TAG_STYLES = {
+        Unique:   { header: 'text-fuchsia-400/90', badge: 'bg-fuchsia-500/15 text-fuchsia-300 border-fuchsia-500/30' },
+        Seasonal: { header: 'text-amber-400/90',   badge: 'bg-amber-500/15 text-amber-300 border-amber-500/30' },
+        Rare:     { header: 'text-sky-400/90',     badge: 'bg-sky-500/15 text-sky-300 border-sky-500/30' },
+        Common:   { header: 'text-neutral-400',    badge: 'bg-neutral-800 text-neutral-300 border-neutral-700' }
+      };
+
       const WOODS = [
-        // Seasonal (4) - FIRST
-        { id: 'blue_spruce', name: 'Blue Spruce', category: 'seasonal', uncutPrice: 2000000,   cutPrice: 800000,    color: '#9FADC0' },
-        { id: 'maple',       name: 'Maple',       category: 'seasonal', uncutPrice: 3000000,   cutPrice: 750000,    color: '#958988' },
-        { id: 'spooky',      name: 'Spooky',      category: 'seasonal', uncutPrice: 2500000,   cutPrice: 500000,    color: '#AA5500' },
-        { id: 'sinister',    name: 'Sinister',    category: 'seasonal', uncutPrice: 3000000,   cutPrice: 850000,    color: '#FFA500' },
-        // Standard (16)
-        { id: 'oak',         name: 'Oak',         category: 'standard', uncutPrice: 200000,    cutPrice: 50000,     color: '#CC8E69' },
-        { id: 'birch',       name: 'Birch',       category: 'standard', uncutPrice: 250000,    cutPrice: 100000,    color: '#CDCDCD' },
-        { id: 'cherry',      name: 'Cherry',      category: 'standard', uncutPrice: 250000,    cutPrice: 50000,     color: '#A34B4B' },
-        { id: 'elm',         name: 'Elm',         category: 'standard', uncutPrice: 250000,    cutPrice: 25000,     color: '#EAB892' },
-        { id: 'walnut',      name: 'Walnut',      category: 'standard', uncutPrice: 300000,    cutPrice: 100000,    color: '#694028' },
-        { id: 'koa',         name: 'Koa',         category: 'standard', uncutPrice: 400000,    cutPrice: 150000,    color: '#8F4C2A' },
-        { id: 'fir',         name: 'Fir',         category: 'standard', uncutPrice: 500000,    cutPrice: 50000,     color: '#D7C59A' },
-        { id: 'pine',        name: 'Pine',        category: 'standard', uncutPrice: 200000,    cutPrice: 50000,     color: '#D7C59A' },
-        { id: 'palm',        name: 'Palm',        category: 'standard', uncutPrice: 500000,    cutPrice: 150000,    color: '#E2DCBC' },
-        { id: 'volcano',     name: 'Volcano',     category: 'standard', uncutPrice: 300000,    cutPrice: 100000,    color: '#FF0000' },
-        { id: 'snowglow',    name: 'Snowglow',    category: 'standard', uncutPrice: 500000,    cutPrice: 150000,    color: '#FFFF00' },
-        { id: 'gold',        name: 'Gold',        category: 'standard', uncutPrice: 250000,    cutPrice: 100000,    color: '#E29B40' },
-        { id: 'zombie',      name: 'Zombie',      category: 'standard', uncutPrice: 200000,    cutPrice: 100000,    color: '#348E40' },
-        { id: 'cavecrawler', name: 'Cavecrawler', category: 'standard', uncutPrice: 400000,    cutPrice: 150000,    color: '#102ADC' },
-        { id: 'frost',       name: 'Frost',       category: 'standard', uncutPrice: 450000,    cutPrice: 150000,    color: '#9FF3E9' },
-        { id: 'phantom',     name: 'Phantom',     category: 'standard', uncutPrice: 3500000,   cutPrice: 1500000,   color: '#6A0DAD' }
+        // Unique (1)
+        { id: 'phantom',     name: 'Phantom',     tag: 'Unique',   uncutPrice: 3500000, cutPrice: 1500000, color: '#6A0DAD' },
+        // Seasonal (4)
+        { id: 'blue_spruce', name: 'Blue Spruce', tag: 'Seasonal', uncutPrice: 2000000, cutPrice: 800000,  color: '#9FADC0' },
+        { id: 'maple',       name: 'Maple',       tag: 'Seasonal', uncutPrice: 3000000, cutPrice: 750000,  color: '#958988' },
+        { id: 'spooky',      name: 'Spooky',      tag: 'Seasonal', uncutPrice: 2500000, cutPrice: 500000,  color: '#AA5500' },
+        { id: 'sinister',    name: 'Sinister',    tag: 'Seasonal', uncutPrice: 3000000, cutPrice: 850000,  color: '#FFA500' },
+        // Rare (5)
+        { id: 'palm',        name: 'Palm',        tag: 'Rare',     uncutPrice: 500000,  cutPrice: 150000,  color: '#E2DCBC' },
+        { id: 'frost',       name: 'Frost',       tag: 'Rare',     uncutPrice: 450000,  cutPrice: 150000,  color: '#9FF3E9' },
+        { id: 'koa',         name: 'Koa',         tag: 'Rare',     uncutPrice: 400000,  cutPrice: 150000,  color: '#8F4C2A' },
+        { id: 'snowglow',    name: 'Snowglow',    tag: 'Rare',     uncutPrice: 500000,  cutPrice: 150000,  color: '#FFFF00' },
+        { id: 'cavecrawler', name: 'Cavecrawler', tag: 'Rare',     uncutPrice: 400000,  cutPrice: 150000,  color: '#102ADC' },
+        // Common (10)
+        { id: 'oak',         name: 'Oak',         tag: 'Common',   uncutPrice: 200000,  cutPrice: 50000,   color: '#CC8E69' },
+        { id: 'elm',         name: 'Elm',         tag: 'Common',   uncutPrice: 250000,  cutPrice: 25000,   color: '#EAB892' },
+        { id: 'cherry',      name: 'Cherry',      tag: 'Common',   uncutPrice: 250000,  cutPrice: 50000,   color: '#A34B4B' },
+        { id: 'birch',       name: 'Birch',       tag: 'Common',   uncutPrice: 250000,  cutPrice: 100000,  color: '#CDCDCD' },
+        { id: 'walnut',      name: 'Walnut',      tag: 'Common',   uncutPrice: 300000,  cutPrice: 100000,  color: '#694028' },
+        { id: 'fir',         name: 'Fir',         tag: 'Common',   uncutPrice: 500000,  cutPrice: 150000,   color: '#D7C59A' },
+        { id: 'pine',        name: 'Pine',        tag: 'Common',   uncutPrice: 200000,  cutPrice: 50000,   color: '#D7C59A' },
+        { id: 'volcano',     name: 'Volcano',     tag: 'Common',   uncutPrice: 300000,  cutPrice: 100000,  color: '#FF0000' },
+        { id: 'gold',        name: 'Gold',        tag: 'Common',   uncutPrice: 250000,  cutPrice: 100000,  color: '#E29B40' },
+        { id: 'zombie',      name: 'Zombie',      tag: 'Common',   uncutPrice: 200000,  cutPrice: 100000,  color: '#348E40' }
       ];
+
+      // Enforce Unique -> Seasonal -> Rare -> Common order while keeping relative order inside each tag
+      const ORDERED_WOODS = [...WOODS].sort((a, b) => {
+        const ia = TAG_ORDER.indexOf(a.tag);
+        const ib = TAG_ORDER.indexOf(b.tag);
+        return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+      });
 
       // Active mode: 'cut' (1x1cut default) | 'uncut'
       let currentMode = 'cut';
@@ -164,7 +183,7 @@
         uncut: {},
         cut: {}
       };
-      WOODS.forEach(w => {
+      ORDERED_WOODS.forEach(w => {
         woodById[w.id] = w;
         quantities.uncut[w.id] = 0;
         quantities.cut[w.id] = 0;
@@ -243,7 +262,7 @@
 
         // Uncut items
         const uncutLines = [];
-        WOODS.forEach(w => {
+        ORDERED_WOODS.forEach(w => {
           const qty = quantities.uncut[w.id] || 0;
           if (qty > 0) {
             const price = getPrice(w, 'uncut');
@@ -258,7 +277,7 @@
 
         // 1x1cut items
         const cutLines = [];
-        WOODS.forEach(w => {
+        ORDERED_WOODS.forEach(w => {
           const qty = quantities.cut[w.id] || 0;
           if (qty > 0) {
             const price = getPrice(w, 'cut');
@@ -317,7 +336,7 @@
           modeUncutBtn.className = 'px-3 py-1.5 text-xs font-medium rounded text-neutral-400 hover:text-neutral-200 transition-colors cursor-pointer';
         }
 
-        WOODS.forEach(w => {
+        ORDERED_WOODS.forEach(w => {
           const qtyInput = document.getElementById(`qty-${w.id}`);
           const qty = quantities[currentMode][w.id] || 0;
           if (qtyInput) qtyInput.value = qty > 0 ? qty : '';
@@ -327,35 +346,29 @@
 
       function renderWoods() {
         const fragment = document.createDocumentFragment();
-        let addedSeasonalDivider = false;
-        let addedStandardDivider = false;
+        const seenTags = new Set();
 
-        WOODS.forEach(w => {
-          if (w.category === 'seasonal' && !addedSeasonalDivider) {
-            addedSeasonalDivider = true;
+        ORDERED_WOODS.forEach(w => {
+          if (!seenTags.has(w.tag)) {
+            seenTags.add(w.tag);
+            const style = TAG_STYLES[w.tag] || TAG_STYLES.Common;
             const divHeader = document.createElement('div');
-            divHeader.className = 'px-2 pt-2.5 pb-1 text-[10px] font-semibold uppercase tracking-widest text-amber-500/80 bg-neutral-950';
-            divHeader.textContent = 'Seasonal';
+            divHeader.className = `px-2 ${seenTags.size === 1 ? 'pt-2.5' : 'pt-4'} pb-1 text-[10px] font-semibold uppercase tracking-widest ${style.header} bg-neutral-950`;
+            divHeader.textContent = w.tag;
             fragment.appendChild(divHeader);
           }
 
-          if (w.category === 'standard' && !addedStandardDivider) {
-            addedStandardDivider = true;
-            const divHeader = document.createElement('div');
-            divHeader.className = 'px-2 pt-4 pb-1 text-[10px] font-semibold uppercase tracking-widest text-neutral-500 bg-neutral-950';
-            divHeader.textContent = 'Standard';
-            fragment.appendChild(divHeader);
-          }
-
+          const tagStyle = TAG_STYLES[w.tag] || TAG_STYLES.Common;
           const row = document.createElement('div');
           row.className = 'grid grid-cols-12 gap-2 items-center px-2 py-2.5 min-h-[3.5rem] hover:bg-neutral-900/50 transition-colors';
 
-          // Wood Name + Bigger Color Dot
+          // Wood Name + Color Dot + Tag Badge
           const nameCol = document.createElement('div');
-          nameCol.className = 'col-span-4 sm:col-span-5 flex items-center gap-2.5 min-w-0';
+          nameCol.className = 'col-span-4 sm:col-span-5 flex items-center gap-2 min-w-0';
           nameCol.innerHTML = `
             <span class="w-3.5 h-3.5 rounded-full shrink-0 border border-white/15" style="background-color: ${w.color}"></span>
             <span class="text-sm font-medium text-neutral-200 truncate">${w.name}</span>
+            <span class="hidden sm:inline-block px-1.5 py-0.5 text-[10px] font-medium rounded border shrink-0 ${tagStyle.badge}">${w.tag}</span>
           `;
 
           // Fixed Price Display (emerald green, K/M formatted)
@@ -372,7 +385,7 @@
           minusBtn.type = 'button';
           minusBtn.textContent = '−';
           minusBtn.setAttribute('aria-label', `Decrease ${w.name} quantity`);
-          minusBtn.className = 'w-10 h-10 sm:w-11 sm:h-10 flex items-center justify-center text-lg font-medium bg-neutral-900 border border-neutral-800 rounded text-neutral-200 hover:bg-neutral-800 hover:text-white active:bg-neutral-700 cursor-pointer shrink-0 select-none';
+          minusBtn.className = 'w-10 h-10 sm:w-11 sm:h-11 flex items-center justify-center text-lg font-medium bg-neutral-900 border border-neutral-800 rounded text-neutral-200 hover:bg-neutral-800 hover:text-white active:bg-neutral-700 cursor-pointer shrink-0 select-none';
 
           const qtyInput = document.createElement('input');
           qtyInput.type = 'number';
@@ -387,7 +400,7 @@
           plusBtn.type = 'button';
           plusBtn.textContent = '+';
           plusBtn.setAttribute('aria-label', `Increase ${w.name} quantity`);
-          plusBtn.className = 'w-10 h-10 sm:w-11 sm:h-10 flex items-center justify-center text-lg font-medium bg-neutral-900 border border-neutral-800 rounded text-neutral-200 hover:bg-neutral-800 hover:text-white active:bg-neutral-700 cursor-pointer shrink-0 select-none';
+          plusBtn.className = 'w-10 h-10 sm:w-11 sm:h-11 flex items-center justify-center text-lg font-medium bg-neutral-900 border border-neutral-800 rounded text-neutral-200 hover:bg-neutral-800 hover:text-white active:bg-neutral-700 cursor-pointer shrink-0 select-none';
 
           minusBtn.addEventListener('click', () => {
             const next = Math.max(0, (quantities[currentMode][w.id] || 0) - 1);
@@ -434,7 +447,7 @@
       }
 
       function clearQuantities() {
-        WOODS.forEach(w => {
+        ORDERED_WOODS.forEach(w => {
           quantities.uncut[w.id] = 0;
           quantities.cut[w.id] = 0;
           const input = document.getElementById(`qty-${w.id}`);
