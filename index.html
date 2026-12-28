@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>LT2 Wood</title>
+  <title>woodpricing</title>
   <style>
     :root {
       --bg: #0a0a0a;
@@ -247,7 +247,7 @@
 <body>
   <div id="main" class="wrap">
     <header class="topbar">
-      <h1>LT2 Wood</h1>
+      <h1>Wood Price</h1>
       <div class="controls">
         <div class="seg" role="group" aria-label="Wood cut mode">
           <button id="mode-cut" type="button" class="active">1x1cut</button>
@@ -283,23 +283,23 @@
     (() => {
       const TAG_ORDER = ['Unique', 'Seasonal', 'Rare', 'Common'];
       const WOODS = [
-        { id: 'phantom',     name: 'Phantom',     tag: 'Unique',   uncutPrice: 3500000, cutPrice: 1500000, color: '#6A0DAD' },
-        { id: 'blue_spruce', name: 'Blue Spruce', tag: 'Seasonal', uncutPrice: 2000000, cutPrice: 800000,  color: '#9FADC0' },
-        { id: 'maple',       name: 'Maple',       tag: 'Seasonal', uncutPrice: 3000000, cutPrice: 750000,  color: '#958988' },
-        { id: 'spooky',      name: 'Spooky',      tag: 'Seasonal', uncutPrice: 2500000, cutPrice: 500000,  color: '#AA5500' },
+        { id: 'phantom',     name: 'Phantom',     tag: 'Unique',   uncutPrice: 3000000, cutPrice: 1500000, color: '#6A0DAD' },
+        { id: 'blue_spruce', name: 'Blue Spruce', tag: 'Seasonal', uncutPrice: 1500000, cutPrice: 650000,  color: '#9FADC0' },
+        { id: 'maple',       name: 'Maple',       tag: 'Seasonal', uncutPrice: 3000000, cutPrice: 800000,  color: '#958988' },
+        { id: 'spooky',      name: 'Spooky',      tag: 'Seasonal', uncutPrice: 2000000, cutPrice: 500000,  color: '#AA5500' },
         { id: 'sinister',    name: 'Sinister',    tag: 'Seasonal', uncutPrice: 3000000, cutPrice: 850000,  color: '#FFA500' },
         { id: 'palm',        name: 'Palm',        tag: 'Rare',     uncutPrice: 500000,  cutPrice: 150000,  color: '#E2DCBC' },
         { id: 'frost',       name: 'Frost',       tag: 'Rare',     uncutPrice: 450000,  cutPrice: 150000,  color: '#9FF3E9' },
-        { id: 'koa',         name: 'Koa',         tag: 'Rare',     uncutPrice: 400000,  cutPrice: 150000,  color: '#8F4C2A' },
+        { id: 'koa',         name: 'Koa',         tag: 'Rare',     uncutPrice: 500000,  cutPrice: 150000,  color: '#8F4C2A' },
         { id: 'snowglow',    name: 'Snowglow',    tag: 'Rare',     uncutPrice: 500000,  cutPrice: 150000,  color: '#FFFF00' },
         { id: 'cavecrawler', name: 'Cavecrawler', tag: 'Rare',     uncutPrice: 400000,  cutPrice: 150000,  color: '#102ADC' },
         { id: 'oak',         name: 'Oak',         tag: 'Common',   uncutPrice: 200000,  cutPrice: 50000,   color: '#CC8E69' },
-        { id: 'elm',         name: 'Elm',         tag: 'Common',   uncutPrice: 250000,  cutPrice: 25000,   color: '#EAB892' },
+        { id: 'elm',         name: 'Elm',         tag: 'Common',   uncutPrice: 200000,  cutPrice: 25000,   color: '#EAB892' },
         { id: 'cherry',      name: 'Cherry',      tag: 'Common',   uncutPrice: 250000,  cutPrice: 50000,   color: '#A34B4B' },
         { id: 'birch',       name: 'Birch',       tag: 'Common',   uncutPrice: 250000,  cutPrice: 100000,  color: '#CDCDCD' },
-        { id: 'walnut',      name: 'Walnut',      tag: 'Common',   uncutPrice: 300000,  cutPrice: 100000,  color: '#694028' },
+        { id: 'walnut',      name: 'Walnut',      tag: 'Common',   uncutPrice: 350000,  cutPrice: 150000,  color: '#694028' },
         { id: 'fir',         name: 'Fir',         tag: 'Common',   uncutPrice: 500000,  cutPrice: 150000,  color: '#D7C59A' },
-        { id: 'pine',        name: 'Pine',        tag: 'Common',   uncutPrice: 200000,  cutPrice: 50000,   color: '#D7C59A' },
+        { id: 'pine',        name: 'Pine',        tag: 'Common',   uncutPrice: 250000,  cutPrice: 50000,   color: '#D7C59A' },
         { id: 'volcano',     name: 'Volcano',     tag: 'Common',   uncutPrice: 300000,  cutPrice: 100000,  color: '#FF0000' },
         { id: 'gold',        name: 'Gold',        tag: 'Common',   uncutPrice: 250000,  cutPrice: 100000,  color: '#E29B40' },
         { id: 'zombie',      name: 'Zombie',      tag: 'Common',   uncutPrice: 200000,  cutPrice: 100000,  color: '#348E40' }
