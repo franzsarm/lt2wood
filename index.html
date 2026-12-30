@@ -356,7 +356,7 @@
       const buildReceipt = () => {
         const lines = [];
         let total = 0;
-        for (const [m, label] of [['uncut', '__Uncut__'], ['cut', '__1x1cut__']]) {
+        for (const [m, label] of [['uncut', '__Uncut:arrow_heading_up:__'], ['cut', '__1x1cut:arrow_heading_up:__']]) {
           const group = [];
           for (const w of WOODS) {
             const q = qty[m][w.id] || 0;
