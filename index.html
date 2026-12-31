@@ -14,6 +14,7 @@
       --muted: #737373;
       --sub: #a3a3a3;
       --accent: #34d399;
+      --uncut: #38bdf8;
     }
     * { box-sizing: border-box; }
     html { scroll-padding-bottom: 12rem; }
@@ -32,6 +33,7 @@
       max-width: 48rem;
       margin: 0 auto;
       padding: 1rem 0.75rem 9rem;
+      overflow: visible;
     }
     .topbar {
       display: flex;
@@ -41,9 +43,10 @@
       padding-bottom: 0.75rem;
       margin-bottom: 0.75rem;
       border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
     }
     h1 { margin: 0; font-size: 1rem; font-weight: 600; }
-    .controls { display: flex; align-items: center; gap: 0.5rem; }
+    .controls { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
     .seg {
       display: inline-flex;
       background: var(--panel);
@@ -81,24 +84,25 @@
       border-radius: 0.25rem;
     }
     .btn-ghost:active { background: #262626; color: var(--text); }
-    .grid-row {
-      display: grid;
-      grid-template-columns: minmax(0, 1.45fr) minmax(0, 0.75fr) auto minmax(0, 0.8fr);
-      gap: 0.5rem;
-      align-items: center;
-      padding: 0 0.5rem;
-    }
     .col-hdr {
-      padding-bottom: 0.5rem;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 5.25rem);
+      gap: 0.5rem 0.625rem;
+      align-items: center;
+      padding: 0.625rem 0.5rem;
       border-bottom: 1px solid var(--border);
       font-size: 0.6875rem;
       font-weight: 500;
       text-transform: uppercase;
       letter-spacing: 0.06em;
       color: var(--muted);
+      background: rgba(10, 10, 10, 0.96);
+      backdrop-filter: blur(8px);
     }
     .r { text-align: right; }
-    .c { text-align: center; }
     .sec-hdr {
       padding: 1rem 0.5rem 0.25rem;
       font-size: 0.625rem;
@@ -112,30 +116,67 @@
     .tag-Rare { color: #38bdf8; }
     .tag-Common { color: #a3a3a3; }
     .wood-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 5.25rem);
+      gap: 0.5rem 0.625rem;
+      align-items: center;
       min-height: 3.5rem;
-      padding-top: 0.5rem;
-      padding-bottom: 0.5rem;
+      padding: 0.6rem 0.5rem;
       border-bottom: 1px solid var(--border-soft);
+      border-radius: 0.25rem;
     }
     .wood-row:hover,
     .wood-row.hovered { background: rgba(38, 38, 38, 0.65); }
-    .wood-name {
+    .wood-main {
       display: flex;
-      align-items: center;
+      align-items: flex-start;
       gap: 0.625rem;
       min-width: 0;
-      font-size: 0.875rem;
-      font-weight: 500;
-      color: #e5e5e5;
     }
     .dot {
       width: 0.875rem;
       height: 0.875rem;
       border-radius: 999px;
       flex: none;
+      margin-top: 0.22rem;
       border: 1px solid rgba(255, 255, 255, 0.16);
     }
-    .price { color: var(--accent); font-size: 0.8125rem; }
+    .wood-info { min-width: 0; display: flex; flex-direction: column; gap: 0.35rem; }
+    .wood-name {
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: #e5e5e5;
+      line-height: 1.25;
+    }
+    .form-selector {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.3rem;
+    }
+    .form-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.25rem 0.5rem;
+      font-size: 0.6875rem;
+      font-weight: 500;
+      color: var(--sub);
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 0.25rem;
+      transition: border-color 0.12s ease, background-color 0.12s ease;
+    }
+    .form-pill .pill-price { color: var(--accent); }
+    .form-pill.cut.active {
+      border-color: var(--accent);
+      background: rgba(52, 211, 153, 0.14);
+      color: var(--accent);
+    }
+    .form-pill.uncut.active {
+      border-color: var(--uncut);
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--uncut);
+    }
     .qty-box { display: flex; align-items: center; gap: 0.375rem; }
     .qty-btn {
       width: 2.5rem;
@@ -164,8 +205,10 @@
     .qty-input::-webkit-inner-spin-button,
     .qty-input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
     .qty-input:focus { outline: none; border-color: #737373; background: #262626; }
+    .sub-col { display: flex; flex-direction: column; align-items: flex-end; gap: 0.1rem; }
     .sub { font-size: 0.8125rem; color: #525252; }
     .sub.active { color: var(--text); font-weight: 500; }
+    .sub-form { font-size: 0.625rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
     .bar {
       position: fixed;
       inset: auto 0 0;
@@ -236,6 +279,16 @@
       border-radius: 0.25rem;
     }
     .hidden { display: none !important; }
+    @media (max-width: 560px) {
+      .col-hdr, .wood-row { grid-template-columns: minmax(0, 1fr) auto; }
+      .col-hdr .hdr-sub, .sub-col {
+        grid-column: 1 / -1;
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+        text-align: left;
+      }
+    }
     @media (min-width: 640px) {
       .wrap, .bar-inner { padding-left: 1rem; padding-right: 1rem; }
       .qty-btn, .qty-input { height: 2.75rem; }
@@ -250,18 +303,17 @@
       <h1>Wood Price</h1>
       <div class="controls">
         <div class="seg" role="group" aria-label="Wood cut mode">
-          <button id="mode-cut" type="button" class="active">1x1cut</button>
-          <button id="mode-uncut" type="button">Uncut</button>
+          <button id="mode-cut" type="button" class="active" aria-pressed="true">1x1cut</button>
+          <button id="mode-uncut" type="button" aria-pressed="false">Uncut</button>
         </div>
         <button id="clear-top" type="button" class="btn-ghost">Clear Qty</button>
       </div>
     </header>
 
-    <div class="grid-row col-hdr">
-      <div>Wood</div>
-      <div class="r">Price</div>
-      <div class="c">Qty</div>
-      <div class="r">Subtotal</div>
+    <div class="col-hdr">
+      <div>Wood &amp; Forms</div>
+      <div>Qty</div>
+      <div class="r hdr-sub">Subtotal</div>
     </div>
 
     <div id="list"></div>
@@ -281,11 +333,13 @@
 
   <script>
     (() => {
+      const FORMS = ['cut', 'uncut'];
+      const FORM_LABELS = { cut: '1x1cut', uncut: 'Uncut' };
       const TAG_ORDER = ['Unique', 'Seasonal', 'Rare', 'Common'];
       const WOODS = [
         { id: 'phantom',     name: 'Phantom',     tag: 'Unique',   uncutPrice: 3500000, cutPrice: 1500000, color: '#6A0DAD' },
         { id: 'blue_spruce', name: 'Blue Spruce', tag: 'Seasonal', uncutPrice: 2000000, cutPrice: 650000,  color: '#9FADC0' },
-        { id: 'maple',       name: 'Maple',       tag: 'Seasonal', uncutPrice: 0, cutPrice: 1000000,  color: '#958988' },
+        { id: 'maple',       name: 'Maple',       tag: 'Seasonal', uncutPrice: 1000000, cutPrice: 1000000, color: '#958988' },
         { id: 'spooky',      name: 'Spooky',      tag: 'Seasonal', uncutPrice: 2000000, cutPrice: 500000,  color: '#AA5500' },
         { id: 'sinister',    name: 'Sinister',    tag: 'Seasonal', uncutPrice: 3000000, cutPrice: 850000,  color: '#FFA500' },
         { id: 'palm',        name: 'Palm',        tag: 'Rare',     uncutPrice: 500000,  cutPrice: 150000,  color: '#E2DCBC' },
@@ -307,7 +361,15 @@
 
       const byId = Object.fromEntries(WOODS.map(w => [w.id, w]));
       const qty = { cut: {}, uncut: {} };
-      WOODS.forEach(w => { qty.cut[w.id] = 0; qty.uncut[w.id] = 0; });
+      const selectedForm = {};
+
+      const priceOf = (w, f) => (f === 'cut' ? Number(w.cutPrice) || 0 : Number(w.uncutPrice) || 0);
+
+      WOODS.forEach(w => {
+        qty.cut[w.id] = 0;
+        qty.uncut[w.id] = 0;
+        selectedForm[w.id] = 'cut';
+      });
 
       let mode = 'cut';
       let receiptOpen = false;
@@ -319,7 +381,6 @@
       const totalEl = $('total'), toggleBtn = $('toggle-receipt'), copyBtn = $('copy-btn');
       const modeCutBtn = $('mode-cut'), modeUncutBtn = $('mode-uncut');
 
-      const priceOf = (w, m = mode) => (m === 'cut' ? w.cutPrice : w.uncutPrice);
       const fmtKM = n => {
         n = Number(n) || 0;
         if (n >= 1e6) return (n / 1e6).toFixed(2).replace(/\.?0+$/, '') + 'M';
@@ -342,20 +403,36 @@
 
       const paintRow = id => {
         const w = byId[id];
-        const p = priceOf(w);
-        const q = qty[mode][id] || 0;
+        const row = listEl.querySelector(`.wood-row[data-id="${id}"]`);
+        if (!w || !row) return;
+        const f = selectedForm[id] || 'cut';
+        const p = priceOf(w, f);
+        const q = qty[f][id] || 0;
         const sub = q * p;
-        $(`p-${id}`).textContent = fmtKM(p);
+
+        row.querySelectorAll('.form-pill').forEach(pill => {
+          const pf = pill.dataset.form;
+          const isSel = pf === f;
+          pill.classList.toggle('active', isSel);
+          pill.setAttribute('aria-pressed', String(isSel));
+        });
+
         const inp = $(`q-${id}`);
-        if (document.activeElement !== inp) inp.value = q ? q : '';
+        if (inp && document.activeElement !== inp) inp.value = q ? String(q) : '';
+
         const subEl = $(`s-${id}`);
-        subEl.textContent = sub ? fmtKM(sub) : '—';
-        subEl.classList.toggle('active', sub > 0);
+        if (subEl) {
+          subEl.textContent = sub ? fmtKM(sub) : '—';
+          subEl.classList.toggle('active', sub > 0);
+        }
+        const sfEl = $(`sf-${id}`);
+        if (sfEl) sfEl.textContent = FORM_LABELS[f];
       };
 
       const buildReceipt = () => {
         const lines = [];
         let total = 0;
+        let itemCount = 0;
         for (const [m, label] of [['uncut', '__Uncut:arrow_heading_up:__'], ['cut', '__1x1cut:arrow_heading_up:__']]) {
           const group = [];
           for (const w of WOODS) {
@@ -364,12 +441,13 @@
             const p = priceOf(w, m);
             const sub = q * p;
             total += sub;
+            itemCount += 1;
             group.push(q === 1 ? `> 1x ${w.name} = ${fmtKM(sub)}` : `> ${q}x ${w.name} (@ ${fmtKM(p)}) = ${fmtKM(sub)}`);
           }
           if (group.length) lines.push(...group, label);
         }
         if (!lines.length) return { text: '', total: 0 };
-        lines.push(`**Total: ${fmtKM(total)}**`);
+        if (itemCount > 1) lines.push(`**Total: ${fmtKM(total)}**`);
         return { text: lines.join('\n'), total };
       };
 
@@ -391,6 +469,19 @@
         syncPad();
       };
 
+      const renderFormPills = w => {
+        const cur = selectedForm[w.id] || 'cut';
+        return FORMS.map(f => {
+          const active = f === cur;
+          return `
+            <button type="button" class="form-pill ${f}${active ? ' active' : ''}" data-form="${f}" aria-pressed="${active}">
+              <span>${FORM_LABELS[f]}</span>
+              <span class="pill-price mono">${fmtKM(priceOf(w, f))}</span>
+            </button>
+          `;
+        }).join('');
+      };
+
       const render = () => {
         const seen = new Set();
         const html = [];
@@ -399,16 +490,29 @@
             seen.add(w.tag);
             html.push(`<div class="sec-hdr tag-${w.tag}${seen.size === 1 ? ' first' : ''}">${w.tag}</div>`);
           }
+          const f = selectedForm[w.id] || 'cut';
+          const p = priceOf(w, f);
+          const q = qty[f][w.id] || 0;
+          const sub = q * p;
+
           html.push(`
-            <div class="grid-row wood-row${w.id === activeWoodId ? ' hovered' : ''}" data-id="${w.id}">
-              <div class="wood-name"><span class="dot" style="background:${w.color}"></span><span>${w.name}</span></div>
-              <div id="p-${w.id}" class="r mono price">${fmtKM(priceOf(w))}</div>
+            <div class="wood-row${w.id === activeWoodId ? ' hovered' : ''}" data-id="${w.id}">
+              <div class="wood-main">
+                <span class="dot" style="background:${w.color}"></span>
+                <div class="wood-info">
+                  <div class="wood-name">${w.name}</div>
+                  <div class="form-selector" role="group" aria-label="${w.name} forms">${renderFormPills(w)}</div>
+                </div>
+              </div>
               <div class="qty-box">
                 <button type="button" class="qty-btn" data-act="-" aria-label="Decrease ${w.name}">−</button>
-                <input id="q-${w.id}" type="number" min="0" placeholder="0" class="qty-input mono" aria-label="${w.name} quantity">
+                <input id="q-${w.id}" type="number" min="0" value="${q ? String(q) : ''}" placeholder="0" class="qty-input mono" aria-label="${w.name} quantity">
                 <button type="button" class="qty-btn" data-act="+" aria-label="Increase ${w.name}">+</button>
               </div>
-              <div id="s-${w.id}" class="r mono sub">—</div>
+              <div class="sub-col">
+                <span id="s-${w.id}" class="mono sub${sub > 0 ? ' active' : ''}">${sub ? fmtKM(sub) : '—'}</span>
+                <span id="sf-${w.id}" class="sub-form">${FORM_LABELS[f]}</span>
+              </div>
             </div>
           `);
         }
@@ -416,7 +520,10 @@
       };
 
       const setQty = (id, next) => {
-        qty[mode][id] = Math.max(0, next | 0);
+        const w = byId[id];
+        if (!w) return;
+        const f = selectedForm[id] || 'cut';
+        qty[f][id] = Math.max(0, parseInt(next, 10) || 0);
         paintRow(id);
         syncBar();
       };
@@ -435,10 +542,22 @@
         const row = e.target.closest('.wood-row');
         if (!row) return;
         const id = row.dataset.id;
+        const w = byId[id];
+        if (!w) return;
         setActiveRow(id);
+
+        const pill = e.target.closest('.form-pill');
+        if (pill) {
+          const pf = pill.dataset.form;
+          if (!FORMS.includes(pf)) return;
+          selectedForm[id] = pf;
+          paintRow(id);
+          return;
+        }
         const btn = e.target.closest('.qty-btn');
         if (!btn) return;
-        setQty(id, (qty[mode][id] || 0) + (btn.dataset.act === '+' ? 1 : -1));
+        const f = selectedForm[id] || 'cut';
+        setQty(id, (qty[f][id] || 0) + (btn.dataset.act === '+' ? 1 : -1));
       });
 
       listEl.addEventListener('input', e => {
@@ -450,15 +569,23 @@
       });
 
       const setMode = m => {
-        if (mode === m) return;
+        if (!FORMS.includes(m)) return;
         mode = m;
+        WOODS.forEach(w => {
+          selectedForm[w.id] = m;
+        });
         modeCutBtn.classList.toggle('active', m === 'cut');
+        modeCutBtn.setAttribute('aria-pressed', String(m === 'cut'));
         modeUncutBtn.classList.toggle('active', m === 'uncut');
+        modeUncutBtn.setAttribute('aria-pressed', String(m === 'uncut'));
         WOODS.forEach(w => paintRow(w.id));
       };
 
       const clearAll = () => {
-        WOODS.forEach(w => { qty.cut[w.id] = 0; qty.uncut[w.id] = 0; paintRow(w.id); });
+        WOODS.forEach(w => {
+          FORMS.forEach(f => { qty[f][w.id] = 0; });
+          paintRow(w.id);
+        });
         syncBar();
       };
 
@@ -514,11 +641,13 @@
         } else if (key === 'a') {
           if (!activeWoodId) return;
           e.preventDefault();
-          setQty(activeWoodId, (qty[mode][activeWoodId] || 0) - 1);
+          const f = selectedForm[activeWoodId] || 'cut';
+          setQty(activeWoodId, (qty[f][activeWoodId] || 0) - 1);
         } else if (key === 'd') {
           if (!activeWoodId) return;
           e.preventDefault();
-          setQty(activeWoodId, (qty[mode][activeWoodId] || 0) + 1);
+          const f = selectedForm[activeWoodId] || 'cut';
+          setQty(activeWoodId, (qty[f][activeWoodId] || 0) + 1);
         } else if (key === 'r') {
           e.preventDefault();
           clearAll();
@@ -537,3 +666,4 @@
   </script>
 </body>
 </html>
+
